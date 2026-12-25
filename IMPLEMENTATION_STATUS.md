@@ -521,6 +521,9 @@ Belum diverifikasi visual di perangkat.
 **Lanjutan 2026-12-25:** kerapatan Hari Ini diperbaiki (kartu hitam 24/12/20, kartu jadwal & tugas padding 20 dengan jarak judul–teks kecil 6 dan antar kartu 12, jarak antar bagian 28, lineHeight ≥ 1.3x dan judul besar 1.2x). Gaya serta komponen bersama (`ScreenHeader`, `FormField`, `TextField`, `ChipRow`, `DateTimeField`, `Buttons`, `ConfirmDialog`, `ReminderStatusCard`) diterapkan juga ke Jadwal, Tugas, Form Jadwal, dan Form Tugas; tombol Hapus di form ubah tetap ada. Database, logika, routing, notifikasi, dan dependency tidak berubah.
 Pemeriksaan ulang: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
 
+**Lanjutan 2026-12-25 (2):** Jadwal menampilkan chip hari Sen–Min (default hari ini, satu baris muat di 360dp, target sentuh 44dp), hanya kelas hari terpilih urut jam, dan "Tidak ada kelas" bila kosong. Tugas menyembunyikan kelompok "Selesai" di balik baris lipat `Selesai (n)` dengan panah; baris hilang bila n = 0. Database, logika, routing, dependency tidak berubah.
+Pemeriksaan: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
+
 ---
 
 ## 9. Status konfigurasi EAS (audit Fase 3)

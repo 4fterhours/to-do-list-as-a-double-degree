@@ -11,6 +11,7 @@ import { useTheme } from '../theme/useTheme';
 /**
  * Chip pilihan (hari, mata kuliah): pill, membungkus ke baris berikutnya.
  * Tidak aktif = latar kartu; aktif = latar tinta + teks terang.
+ * `compact` membuat satu baris chip sama lebar untuk pemilih hari.
  */
 
 export type ChipOption = {
@@ -24,6 +25,7 @@ type Props = {
   onSelect: (value: string | null) => void;
   allowDeselect?: boolean;
   accessibilityLabel: string;
+  compact?: boolean;
 };
 
 export function ChipRow({
@@ -32,12 +34,16 @@ export function ChipRow({
   onSelect,
   allowDeselect = false,
   accessibilityLabel,
+  compact = false,
 }: Props) {
   const { colors } = useTheme();
   const today = colors.today;
 
   return (
-    <View style={styles.content} accessibilityLabel={accessibilityLabel}>
+    <View
+      style={[styles.content, compact ? styles.contentCompact : null]}
+      accessibilityLabel={accessibilityLabel}
+    >
       {options.map((option) => {
         const isSelected = option.value === selected;
         return (
@@ -47,9 +53,10 @@ export function ChipRow({
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={option.label}
-            hitSlop={todaySpacing.chipGap}
+            hitSlop={compact ? undefined : todaySpacing.chipGap}
             style={({ pressed }) => [
               styles.chip,
+              compact ? styles.chipCompact : null,
               {
                 backgroundColor: isSelected ? today.buttonBackground : today.card,
                 opacity: pressed ? 0.7 : 1,
@@ -57,8 +64,9 @@ export function ChipRow({
             ]}
           >
             <Text
+              numberOfLines={compact ? 1 : undefined}
               style={[
-                styles.label,
+                compact ? styles.labelCompact : styles.label,
                 {
                   color: isSelected ? today.buttonIcon : today.textPrimary,
                   fontFamily: isSelected ? todayFontFamily.semiBold : todayFontFamily.medium,
@@ -81,6 +89,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: todaySpacing.chipGap,
   },
+  contentCompact: {
+    flexWrap: 'nowrap',
+    alignItems: 'stretch',
+    gap: todaySpacing.dayChipGap,
+  },
   chip: {
     minHeight: todaySpacing.chipHeight,
     justifyContent: 'center',
@@ -88,8 +101,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: todaySpacing.chipPaddingHorizontal,
     borderRadius: radius.pill,
   },
+  chipCompact: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: todaySpacing.dayChipHeight,
+    paddingHorizontal: todaySpacing.dayChipPaddingX,
+    alignItems: 'center',
+  },
   label: {
     ...todayTypography.chip,
     flexShrink: 1,
+  },
+  labelCompact: {
+    ...todayTypography.dayChip,
+    textAlign: 'center',
   },
 });

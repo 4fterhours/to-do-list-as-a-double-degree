@@ -29,15 +29,13 @@ export function TasksScreen() {
   const today = colors.today;
   const router = useRouter();
   const { state, reload } = useFocusQuery(getAllTasks);
+  const [completedOpen, setCompletedOpen] = useState(false);
 
   const tasks = state.status === 'ready' ? state.data : [];
   const pending = tasks.filter((task) => !task.isCompleted);
   const completed = tasks.filter((task) => task.isCompleted);
 
-  const sections: Section[] = [
-    ...(pending.length > 0 ? [{ title: 'Belum selesai', data: pending }] : []),
-    ...(completed.length > 0 ? [{ title: 'Selesai', data: completed }] : []),
-  ];
+  const sections: Section[] = pending.length > 0 ? [{ title: 'Belum selesai', data: pending }] : [];
 
   return (
     <SafeAreaView
@@ -81,8 +79,43 @@ export function TasksScreen() {
             isLast={index === section.data.length - 1}
           />
         )}
+        ListFooterComponent={
+          state.status === 'ready' && completed.length > 0 ? (
+            <View style={styles.completedBlock}>
+              <Pressable
+                onPress={() => setCompletedOpen((open) => !open)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: completedOpen }}
+                accessibilityLabel={`Selesai (${completed.length})`}
+                style={({ pressed }) => [styles.completedToggle, { opacity: pressed ? 0.7 : 1 }]}
+              >
+                <Text style={[styles.completedTitle, { color: today.textPrimary }]}>
+                  Selesai ({completed.length})
+                </Text>
+                <Ionicons
+                  name={completedOpen ? 'chevron-up' : 'chevron-down'}
+                  size={geometry.icon}
+                  color={today.textMuted}
+                />
+              </Pressable>
+
+              {completedOpen ? (
+                <View style={styles.completedList}>
+                  {completed.map((task, index) => (
+                    <TaskManageRow
+                      key={task.id}
+                      task={task}
+                      onChanged={reload}
+                      isLast={index === completed.length - 1}
+                    />
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
-          state.status === 'ready' ? (
+          state.status === 'ready' && tasks.length === 0 ? (
             <View style={styles.empty}>
               <Text style={[styles.emptyTitle, { color: today.textPrimary }]}>
                 Belum ada tugas.
@@ -242,6 +275,23 @@ const styles = StyleSheet.create({
     fontFamily: todayFontFamily.bold,
     marginTop: todaySpacing.sectionGap,
     marginBottom: todaySpacing.cardGap,
+  },
+  completedBlock: {
+    marginTop: todaySpacing.sectionGap,
+  },
+  completedToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: todaySpacing.cardGap,
+    minHeight: geometry.touchTarget,
+  },
+  completedTitle: {
+    ...todayTypography.sectionTitle,
+    fontFamily: todayFontFamily.bold,
+  },
+  completedList: {
+    marginTop: todaySpacing.cardGap,
   },
   row: {
     marginBottom: todaySpacing.cardGap,

@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,6 +14,7 @@ import {
   todayTypography,
 } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
+import { ChipRow } from './ChipRow';
 import { ReminderStatusCard } from './ReminderStatusCard';
 import { ScreenHeader } from './ScreenHeader';
 
@@ -26,13 +28,27 @@ const WEEK_LABELS: Record<number, string> = {
   6: 'Sabtu',
 };
 
+const DAY_OPTIONS = [
+  { value: '1', label: 'Sen' },
+  { value: '2', label: 'Sel' },
+  { value: '3', label: 'Rab' },
+  { value: '4', label: 'Kam' },
+  { value: '5', label: 'Jum' },
+  { value: '6', label: 'Sab' },
+  { value: '0', label: 'Min' },
+] as const;
+
 export function SchedulesScreen() {
   const { colors } = useTheme();
   const today = colors.today;
   const router = useRouter();
   const { state, reload } = useFocusQuery(getAllSchedules);
+  const [selectedDay, setSelectedDay] = useState(() => new Date().getDay());
 
   const schedules = state.status === 'ready' ? state.data : [];
+  const daySchedules = schedules
+    .filter((schedule) => schedule.dayOfWeek === selectedDay)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime) || a.id - b.id);
 
   return (
     <SafeAreaView
@@ -40,7 +56,7 @@ export function SchedulesScreen() {
       edges={['top', 'bottom']}
     >
       <FlatList
-        data={schedules}
+        data={daySchedules}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -58,40 +74,29 @@ export function SchedulesScreen() {
               actionAccessibilityLabel="Tambah jadwal"
               onAction={() => router.push('/jadwal/baru')}
             />
+            <View style={styles.dayChips}>
+              <ChipRow
+                options={DAY_OPTIONS}
+                selected={String(selectedDay)}
+                onSelect={(value) => {
+                  if (value !== null) setSelectedDay(Number(value));
+                }}
+                accessibilityLabel="Pilih hari"
+                compact
+              />
+            </View>
             <ReminderStatusCard />
             {state.status === 'error' ? (
               <ReadError message={state.message} onRetry={reload} />
             ) : null}
           </View>
         }
-        renderItem={({ item, index }) => {
-          const showDayHeader =
-            index === 0 || schedules[index - 1].dayOfWeek !== item.dayOfWeek;
-          const isLastOfDay =
-            index === schedules.length - 1 ||
-            schedules[index + 1].dayOfWeek !== item.dayOfWeek;
-
-          return (
-            <View>
-              {showDayHeader ? (
-                <Text style={[styles.dayHeader, { color: today.textPrimary }]}>
-                  {WEEK_LABELS[item.dayOfWeek]}
-                </Text>
-              ) : null}
-              <ScheduleCard schedule={item} isLastOfDay={isLastOfDay} />
-            </View>
-          );
-        }}
+        renderItem={({ item, index }) => (
+          <ScheduleCard schedule={item} isLastOfDay={index === daySchedules.length - 1} />
+        )}
         ListEmptyComponent={
           state.status === 'ready' ? (
-            <View style={styles.empty}>
-              <Text style={[styles.emptyTitle, { color: today.textPrimary }]}>
-                Belum ada jadwal.
-              </Text>
-              <Text style={[styles.emptyCaption, { color: today.textMuted }]}>
-                Tambahkan kelas pertama agar muncul di layar Hari Ini.
-              </Text>
-            </View>
+            <Text style={[styles.emptyText, { color: today.textMuted }]}>Tidak ada kelas</Text>
           ) : undefined
         }
       />
@@ -173,11 +178,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: todaySpacing.screenX,
     paddingBottom: todaySpacing.screenBottom,
   },
-  dayHeader: {
-    ...todayTypography.sectionTitle,
-    fontFamily: todayFontFamily.bold,
-    marginTop: todaySpacing.sectionGap,
-    marginBottom: todaySpacing.cardGap,
+  dayChips: {
+    marginTop: todaySpacing.cardGap,
   },
   card: {
     flexDirection: 'row',
@@ -214,17 +216,10 @@ const styles = StyleSheet.create({
     ...todayTypography.scheduleRoom,
     fontFamily: todayFontFamily.regular,
   },
-  empty: {
-    marginTop: todaySpacing.sectionGap,
-  },
-  emptyTitle: {
-    ...todayTypography.emptyTitle,
-    fontFamily: todayFontFamily.semiBold,
-  },
-  emptyCaption: {
+  emptyText: {
     ...todayTypography.body,
     fontFamily: todayFontFamily.regular,
-    marginTop: todaySpacing.infoGap,
+    marginTop: todaySpacing.sectionGap,
   },
   errorBox: {
     borderRadius: radius.card,

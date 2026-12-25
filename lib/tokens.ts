@@ -185,6 +185,7 @@ export const todayTypography = {
   pillButton: { fontSize: 14, lineHeight: 20 },
   submitButton: { fontSize: 16, lineHeight: 22 },
   caption: { fontSize: 13, lineHeight: 17 },
+  dayChip: { fontSize: 12, lineHeight: 16 },
 } as const;
 
 export const todaySpacing = {
@@ -207,6 +208,9 @@ export const todaySpacing = {
   chipGap: 8,
   chipHeight: 40,
   chipPaddingHorizontal: 18,
+  dayChipGap: 2,
+  dayChipHeight: 44,
+  dayChipPaddingX: 0,
   scheduleColumn: 60,
   scheduleGap: 20,
   pillButtonHeight: 44,
