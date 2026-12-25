@@ -524,6 +524,9 @@ Pemeriksaan ulang: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
 **Lanjutan 2026-12-25 (2):** Jadwal menampilkan chip hari Sen–Min (default hari ini, satu baris muat di 360dp, target sentuh 44dp), hanya kelas hari terpilih urut jam, dan "Tidak ada kelas" bila kosong. Tugas menyembunyikan kelompok "Selesai" di balik baris lipat `Selesai (n)` dengan panah; baris hilang bila n = 0. Database, logika, routing, dependency tidak berubah.
 Pemeriksaan: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
 
+**Lanjutan 2026-12-25 (3):** Form Jadwal dan Form Tugas memakai kartu baris (label kiri, nilai kanan, pemisah tipis, tinggi minimal 56). Mata kuliah/Hari/Menit pengingat memakai bottom sheet `Modal` dengan centang; Form Jadwal punya "+ Mata kuliah baru" di sheet; tanggal/jam tetap memakai picker yang ada; menit pengingat menampilkan preset 5/10/15/30/60 plus nilai tersimpan di luar itu. Validasi, default, format data, database, routing, dan dependency tidak berubah (validasi menolak pengingat kosong, jadi tidak ada opsi "Tidak ada").
+Pemeriksaan: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
+
 ---
 
 ## 9. Status konfigurasi EAS (audit Fase 3)

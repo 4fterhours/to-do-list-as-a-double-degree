@@ -24,6 +24,7 @@ type BaseProps = {
   onChange: (next: Date) => void;
   invalid?: boolean;
   accessibilityLabel: string;
+  inline?: boolean;
 };
 
 function pad(value: number): string {
@@ -83,12 +84,14 @@ function FieldShell({
   valueText,
   onPress,
   icon,
+  inline = false,
 }: {
   invalid?: boolean;
   accessibilityLabel: string;
   valueText: string;
   onPress: () => void;
   icon: keyof typeof Ionicons.glyphMap;
+  inline?: boolean;
 }) {
   const { colors } = useTheme();
   const today = colors.today;
@@ -99,15 +102,23 @@ function FieldShell({
       accessibilityRole="button"
       accessibilityLabel={`${accessibilityLabel}: ${valueText}`}
       style={({ pressed }) => [
-        styles.shell,
+        inline ? styles.inlineShell : styles.shell,
         {
-          backgroundColor: today.card,
+          backgroundColor: inline ? 'transparent' : today.card,
           borderColor: invalid ? colors.overdue.text : 'transparent',
           opacity: pressed ? 0.7 : 1,
         },
       ]}
     >
-      <Text style={[styles.value, { color: today.textPrimary }]}>{valueText}</Text>
+      <Text
+        numberOfLines={1}
+        style={[
+          inline ? styles.inlineValue : styles.value,
+          { color: invalid ? colors.overdue.text : today.textPrimary },
+        ]}
+      >
+        {valueText}
+      </Text>
       <Ionicons
         name={icon}
         size={geometry.iconSmall}
@@ -117,7 +128,7 @@ function FieldShell({
   );
 }
 
-export function DateField({ value, onChange, invalid, accessibilityLabel }: BaseProps) {
+export function DateField({ value, onChange, invalid, accessibilityLabel, inline = false }: BaseProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,6 +149,7 @@ export function DateField({ value, onChange, invalid, accessibilityLabel }: Base
           placeholder="DD/MM/YYYY"
           invalid={invalid}
           accessibilityLabel={accessibilityLabel}
+          inline={inline}
         />
         {error ? <WebErrorText message={error} /> : null}
       </View>
@@ -159,6 +171,7 @@ export function DateField({ value, onChange, invalid, accessibilityLabel }: Base
         valueText={formatDateInput(value)}
         onPress={() => setOpen(true)}
         icon="calendar-outline"
+        inline={inline}
       />
       {open ? (
         <DateTimePicker
@@ -173,7 +186,7 @@ export function DateField({ value, onChange, invalid, accessibilityLabel }: Base
   );
 }
 
-export function TimeField({ value, onChange, invalid, accessibilityLabel }: BaseProps) {
+export function TimeField({ value, onChange, invalid, accessibilityLabel, inline = false }: BaseProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -194,6 +207,7 @@ export function TimeField({ value, onChange, invalid, accessibilityLabel }: Base
           placeholder="HH:mm"
           invalid={invalid}
           accessibilityLabel={accessibilityLabel}
+          inline={inline}
         />
         {error ? <WebErrorText message={error} /> : null}
       </View>
@@ -215,6 +229,7 @@ export function TimeField({ value, onChange, invalid, accessibilityLabel }: Base
         valueText={formatTimeInput(value)}
         onPress={() => setOpen(true)}
         icon="time-outline"
+        inline={inline}
       />
       {open ? (
         <DateTimePicker
@@ -250,6 +265,19 @@ const styles = StyleSheet.create({
     ...todayTypography.input,
     fontFamily: todayFontFamily.medium,
     flexShrink: 1,
+  },
+  inlineShell: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    flex: 1,
+    gap: todaySpacing.cardInnerGap,
+  },
+  inlineValue: {
+    ...todayTypography.input,
+    fontFamily: todayFontFamily.medium,
+    flexShrink: 1,
+    textAlign: 'right',
   },
   webError: {
     ...todayTypography.caption,

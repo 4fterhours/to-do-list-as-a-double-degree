@@ -11,8 +11,8 @@ import {
 import { useTheme } from '../theme/useTheme';
 
 /**
- * Input teks pill: latar kartu, teks utama, placeholder abu.
- * Fokus memakai warna tinta agar tetap terlihat tanpa border tebal.
+ * Input teks: varian pill untuk field berdiri sendiri, dan inline untuk
+ * baris form (nilai di kanan, tanpa kotak).
  */
 
 type Props = Pick<
@@ -29,9 +29,10 @@ type Props = Pick<
 > & {
   invalid?: boolean;
   accessibilityLabel: string;
+  inline?: boolean;
 };
 
-export function TextField({ invalid, accessibilityLabel, ...props }: Props) {
+export function TextField({ invalid, accessibilityLabel, inline = false, ...props }: Props) {
   const { colors } = useTheme();
   const today = colors.today;
   const [focused, setFocused] = useState(false);
@@ -44,12 +45,18 @@ export function TextField({ invalid, accessibilityLabel, ...props }: Props) {
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={[
-        styles.input,
-        {
-          backgroundColor: today.card,
-          borderColor: invalid ? colors.overdue.text : focused ? today.textPrimary : 'transparent',
-          color: today.textPrimary,
-        },
+        inline ? styles.inlineInput : styles.input,
+        inline
+          ? { color: invalid ? colors.overdue.text : today.textPrimary }
+          : {
+              backgroundColor: today.card,
+              borderColor: invalid
+                ? colors.overdue.text
+                : focused
+                  ? today.textPrimary
+                  : 'transparent',
+              color: today.textPrimary,
+            },
       ]}
     />
   );
@@ -64,5 +71,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: todaySpacing.inputPaddingX,
     paddingVertical: todaySpacing.cardInnerGap,
+  },
+  inlineInput: {
+    ...todayTypography.input,
+    fontFamily: todayFontFamily.medium,
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'right',
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
 });

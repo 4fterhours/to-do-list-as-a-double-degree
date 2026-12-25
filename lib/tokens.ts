@@ -71,6 +71,7 @@ export const colors = {
       buttonIcon: '#FFFFFF',
       skeleton: '#E4E2E0',
       skeletonOnDark: '#3A3A3A',
+      divider: '#E3E1DE',
     },
   },
   dark: {
@@ -97,6 +98,7 @@ export const colors = {
       buttonIcon: '#171615',
       skeleton: '#2E2C29',
       skeletonOnDark: '#1E1E1D',
+      divider: '#34322F',
     },
   },
 } as const;
@@ -220,6 +222,9 @@ export const todaySpacing = {
   submitHeight: 54,
   buttonGap: 12,
   fieldGap: 10,
+  formRowMinHeight: 56,
+  sheetPadding: 20,
+  sheetOptionMinHeight: 52,
   checkboxSize: 24,
   rowGap: 14,
   retryPaddingX: 20,

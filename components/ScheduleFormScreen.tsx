@@ -34,24 +34,12 @@ import {
 } from '../lib/validation';
 import { useTheme } from '../theme/useTheme';
 import { ButtonRow, DangerButton, PrimaryButton } from './Buttons';
-import { ChipRow } from './ChipRow';
 import { ConfirmDialog } from './ConfirmDialog';
-import { FormField } from './FormField';
-import { ScreenHeader } from './ScreenHeader';
-import { TextField } from './TextField';
 import { TimeField, formatTimeInput, parseTimeInput } from './DateTimeField';
-
-/**
- * Form tambah/edit jadwal. Satu komponen dipakai dua mode:
- * - `scheduleId == null` → tambah
- * - `scheduleId != null` → edit (memuat data dari SQLite) + tombol hapus
- *
- * Mata kuliah dipilih dari daftar mata kuliah yang sudah ada (chip), dengan
- * opsi eksplisit "Mata kuliah baru". Ini mencegah identitas mata kuliah
- * terpecah tanpa sengaja: salah ketik tidak diam-diam membuat mata kuliah
- * kedua, dan memilih mata kuliah lain berarti memindahkan SATU sesi jadwal
- * (tugas tetap menempel pada mata kuliah asalnya lewat `tasks.course_id`).
- */
+import { FormCard, FormRow } from './FormCard';
+import { ScreenHeader } from './ScreenHeader';
+import { SelectRow, SheetOptionRow } from './SelectSheet';
+import { TextField } from './TextField';
 
 const DAY_OPTIONS = [
   { value: '1', label: 'Senin' },
@@ -63,8 +51,7 @@ const DAY_OPTIONS = [
   { value: '0', label: 'Minggu' },
 ] as const;
 
-/** Nilai chip khusus untuk mode "mata kuliah baru"; bukan id mata kuliah. */
-const NEW_COURSE_VALUE = 'new';
+const REMINDER_PRESETS = [5, 10, 15, 30, 60] as const;
 
 type Props = {
   scheduleId: number | null;
@@ -94,7 +81,6 @@ export function ScheduleFormScreen({ scheduleId }: Props) {
   return <NewScheduleForm />;
 }
 
-/** Memuat daftar mata kuliah lebih dulu, lalu merender form tambah. */
 function NewScheduleForm() {
   const { colors } = useTheme();
   const today = colors.today;
@@ -135,7 +121,6 @@ function NewScheduleForm() {
   return <ScheduleForm scheduleId={null} initial={null} courses={state.data} />;
 }
 
-/** Memuat jadwal + daftar mata kuliah lebih dulu, lalu merender form edit. */
 function EditScheduleForm({ scheduleId }: { scheduleId: number }) {
   const { colors } = useTheme();
   const today = colors.today;
@@ -218,8 +203,6 @@ function ScheduleForm({
 
   const fallbackTimes = defaultTimes();
 
-  // Mata kuliah: pilih identitas yang sudah ada, atau secara eksplisit membuat
-  // yang baru. `initial.courseId` null hanya mungkin untuk baris lama.
   const [isNewCourse, setIsNewCourse] = useState(
     () => initial === null || initial.courseId === null
   );
@@ -259,16 +242,27 @@ function ScheduleForm({
   const effectiveIsNewCourse = isNewCourse || courses.length === 0;
   const courseName = effectiveIsNewCourse ? newCourseName : (selectedCourse?.name ?? '');
 
-  const courseOptions = [
-    ...courses.map((course) => ({ value: String(course.id), label: course.name })),
-    { value: NEW_COURSE_VALUE, label: 'Mata kuliah baru' },
-  ];
+  const courseOptions = courses.map((course) => ({
+    value: String(course.id),
+    label: course.name,
+  }));
 
-  const selectedCourseValue = effectiveIsNewCourse
-    ? NEW_COURSE_VALUE
-    : selectedCourseId === null
-      ? null
-      : String(selectedCourseId);
+  const dayLabel = DAY_OPTIONS.find((option) => option.value === String(dayOfWeek))?.label ?? '';
+
+  const reminderValues: number[] = [...REMINDER_PRESETS];
+  const reminderTrimmed = reminder.trim();
+  const reminderNumber = Number(reminderTrimmed);
+  if (
+    /^\d+$/.test(reminderTrimmed) &&
+    !reminderValues.includes(reminderNumber)
+  ) {
+    reminderValues.push(reminderNumber);
+  }
+  reminderValues.sort((a, b) => a - b);
+  const reminderOptions = reminderValues.map((value) => ({
+    value: String(value),
+    label: `${value} menit`,
+  }));
 
   const buildValues = (): ScheduleFormValues => ({
     courseName,
@@ -321,12 +315,7 @@ function ScheduleForm({
         await updateSchedule(db, scheduleId, input);
       }
 
-      // Pengingat mengikuti data terbaru; kegagalan notifikasi tidak boleh
-      // membatalkan penyimpanan jadwal yang sudah berhasil. Helper ini tidak
-      // pernah melempar, dan layar Jadwal menampilkan status sebenarnya saat
-      // kembali fokus (termasuk tombol coba lagi bila penjadwalan gagal).
       requestReminderSync(db);
-
       router.back();
     } catch (error) {
       console.error('[jadwal] Gagal menyimpan jadwal:', error);
@@ -359,6 +348,10 @@ function ScheduleForm({
     }
   };
 
+  const courseTriggerValue = effectiveIsNewCourse
+    ? newCourseName.trim() || 'Mata kuliah baru'
+    : (selectedCourse?.name ?? '');
+
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: today.background }]}
@@ -380,167 +373,166 @@ function ScheduleForm({
           />
 
           <View style={styles.form}>
-          <FormField
-            label="Mata kuliah"
-            hint={
-              effectiveIsNewCourse
-                ? 'Mata kuliah baru akan dibuat dengan nama ini'
-                : 'Mata kuliah yang sudah ada — identitasnya tetap sama'
-            }
-            error={effectiveIsNewCourse ? errors.courseName : undefined}
-            onLayout={(event) => recordFieldY('courseName', event.nativeEvent.layout.y)}
-          >
-            <View>
-              {courses.length > 0 ? (
-                <ChipRow
-                  options={courseOptions}
-                  selected={selectedCourseValue}
-                  onSelect={(value) => {
-                    if (value === NEW_COURSE_VALUE) {
-                      setIsNewCourse(true);
-                      return;
-                    }
-                    if (value !== null) {
-                      setIsNewCourse(false);
-                      setSelectedCourseId(Number(value));
-                    }
-                  }}
-                  accessibilityLabel="Pilih mata kuliah"
+            <FormCard>
+              <SelectRow
+                label="Mata kuliah"
+                sheetTitle="Pilih mata kuliah"
+                value={courseTriggerValue}
+                placeholder="Pilih mata kuliah"
+                error={effectiveIsNewCourse ? errors.courseName : undefined}
+                onLayout={(event) => recordFieldY('courseName', event.nativeEvent.layout.y)}
+                selected={
+                  effectiveIsNewCourse
+                    ? null
+                    : selectedCourseId === null
+                      ? null
+                      : String(selectedCourseId)
+                }
+                options={courseOptions}
+                onSelect={(value) => {
+                  if (value !== null) {
+                    setIsNewCourse(false);
+                    setSelectedCourseId(Number(value));
+                  }
+                }}
+                footer={
+                  <View>
+                    <SheetOptionRow
+                      label="+ Mata kuliah baru"
+                      selected={effectiveIsNewCourse}
+                      onPress={() => {
+                        setIsNewCourse(true);
+                        setSelectedCourseId(null);
+                      }}
+                    />
+                    {effectiveIsNewCourse ? (
+                      <View style={styles.newCourseField}>
+                        <TextField
+                          value={newCourseName}
+                          onChangeText={setNewCourseName}
+                          placeholder="Nama mata kuliah baru"
+                          invalid={Boolean(errors.courseName)}
+                          maxLength={80}
+                          autoCapitalize="words"
+                          accessibilityLabel="Nama mata kuliah baru"
+                        />
+                      </View>
+                    ) : null}
+                  </View>
+                }
+              />
+
+              <SelectRow
+                label="Hari"
+                sheetTitle="Pilih hari"
+                value={dayLabel}
+                placeholder="Pilih hari"
+                error={errors.dayOfWeek}
+                onLayout={(event) => recordFieldY('dayOfWeek', event.nativeEvent.layout.y)}
+                selected={String(dayOfWeek)}
+                options={DAY_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                }))}
+                onSelect={(value) => {
+                  if (value !== null) setDayOfWeek(Number(value));
+                }}
+              />
+
+              <FormRow
+                label="Jam mulai"
+                error={errors.startTime}
+                onLayout={(event) => recordFieldY('startTime', event.nativeEvent.layout.y)}
+              >
+                <TimeField
+                  value={startDate}
+                  onChange={setStartDate}
+                  invalid={Boolean(errors.startTime)}
+                  accessibilityLabel="Jam mulai"
+                  inline
                 />
-              ) : null}
+              </FormRow>
 
-              {effectiveIsNewCourse ? (
-                <View style={styles.newCourseField}>
-                  <TextField
-                    value={newCourseName}
-                    onChangeText={setNewCourseName}
-                    placeholder="Misalnya Hukum Dagang"
-                    invalid={Boolean(errors.courseName)}
-                    maxLength={80}
-                    autoCapitalize="words"
-                    accessibilityLabel="Nama mata kuliah baru"
-                  />
-                </View>
-              ) : null}
+              <FormRow
+                label="Jam selesai"
+                error={errors.endTime}
+                hint={
+                  clockToMinutes(formatTimeInput(startDate)) ===
+                  clockToMinutes(formatTimeInput(endDate))
+                    ? 'Jam selesai harus berbeda dari jam mulai.'
+                    : undefined
+                }
+                onLayout={(event) => recordFieldY('endTime', event.nativeEvent.layout.y)}
+              >
+                <TimeField
+                  value={endDate}
+                  onChange={setEndDate}
+                  invalid={Boolean(errors.endTime)}
+                  accessibilityLabel="Jam selesai"
+                  inline
+                />
+              </FormRow>
 
-              {scheduleId !== null && courses.length > 0 ? (
-                <Text style={[styles.hint, { color: today.textMuted }]}>
-                  Memilih mata kuliah lain hanya memindahkan jadwal ini; tugas tetap pada mata
-                  kuliah asalnya.
-                </Text>
-              ) : null}
-            </View>
-          </FormField>
+              <FormRow
+                label="Ruang kelas"
+                error={errors.room}
+                onLayout={(event) => recordFieldY('room', event.nativeEvent.layout.y)}
+              >
+                <TextField
+                  value={room}
+                  onChangeText={setRoom}
+                  placeholder="Misalnya B-204"
+                  maxLength={40}
+                  autoCapitalize="characters"
+                  invalid={Boolean(errors.room)}
+                  accessibilityLabel="Ruang kelas"
+                  inline
+                />
+              </FormRow>
 
-          <FormField
-            label="Hari"
-            error={errors.dayOfWeek}
-            onLayout={(event) => recordFieldY('dayOfWeek', event.nativeEvent.layout.y)}
-          >
-            <ChipRow
-              options={DAY_OPTIONS}
-              selected={String(dayOfWeek)}
-              onSelect={(value) => {
-                if (value !== null) setDayOfWeek(Number(value));
-              }}
-              accessibilityLabel="Pilih hari"
-            />
-          </FormField>
+              <SelectRow
+                label="Menit pengingat"
+                sheetTitle="Menit pengingat"
+                value={reminderTrimmed ? `${reminderTrimmed} menit` : ''}
+                placeholder="Pilih menit"
+                error={errors.reminderMinutes}
+                onLayout={(event) => recordFieldY('reminderMinutes', event.nativeEvent.layout.y)}
+                selected={reminderTrimmed || null}
+                options={reminderOptions}
+                onSelect={(value) => {
+                  if (value !== null) setReminder(value);
+                }}
+              />
+            </FormCard>
 
-          <FormField
-            label="Jam mulai"
-            error={errors.startTime}
-            onLayout={(event) => recordFieldY('startTime', event.nativeEvent.layout.y)}
-          >
-            <TimeField
-              value={startDate}
-              onChange={setStartDate}
-              invalid={Boolean(errors.startTime)}
-              accessibilityLabel="Jam mulai"
-            />
-          </FormField>
+            {submitError ? (
+              <Text
+                style={[styles.submitError, { color: colors.overdue.text }]}
+                accessibilityLiveRegion="polite"
+              >
+                {submitError}
+              </Text>
+            ) : null}
 
-          <FormField
-            label="Jam selesai"
-            error={errors.endTime}
-            onLayout={(event) => recordFieldY('endTime', event.nativeEvent.layout.y)}
-            hint={
-              clockToMinutes(formatTimeInput(startDate)) ===
-              clockToMinutes(formatTimeInput(endDate))
-                ? 'Jam selesai harus berbeda dari jam mulai.'
-                : undefined
-            }
-          >
-            <TimeField
-              value={endDate}
-              onChange={setEndDate}
-              invalid={Boolean(errors.endTime)}
-              accessibilityLabel="Jam selesai"
-            />
-          </FormField>
+            <ButtonRow>
+              <PrimaryButton
+                label={saving ? 'Menyimpan…' : 'Simpan'}
+                icon="checkmark"
+                onPress={handleSubmit}
+                disabled={saving}
+              />
+              <DangerButton
+                label="Hapus"
+                icon="trash-outline"
+                onPress={() => setConfirmVisible(true)}
+              />
+            </ButtonRow>
 
-          <FormField
-            label="Ruang kelas"
-            hint="Boleh dikosongkan bila belum diketahui"
-            error={errors.room}
-            onLayout={(event) => recordFieldY('room', event.nativeEvent.layout.y)}
-          >
-            <TextField
-              value={room}
-              onChangeText={setRoom}
-              placeholder="Misalnya B-204"
-              invalid={Boolean(errors.room)}
-              maxLength={40}
-              autoCapitalize="characters"
-              accessibilityLabel="Ruang kelas"
-            />
-          </FormField>
-
-          <FormField
-            label="Menit pengingat"
-            hint="0 berarti tepat saat kelas dimulai"
-            error={errors.reminderMinutes}
-            onLayout={(event) => recordFieldY('reminderMinutes', event.nativeEvent.layout.y)}
-          >
-            <TextField
-              value={reminder}
-              onChangeText={setReminder}
-              placeholder="15"
-              keyboardType="number-pad"
-              maxLength={4}
-              invalid={Boolean(errors.reminderMinutes)}
-              accessibilityLabel="Menit pengingat sebelum kelas"
-            />
-          </FormField>
-
-          {submitError ? (
-            <Text
-              style={[styles.submitError, { color: colors.overdue.text }]}
-              accessibilityLiveRegion="polite"
-            >
-              {submitError}
-            </Text>
-          ) : null}
-
-          <ButtonRow>
-            <PrimaryButton
-              label={saving ? 'Menyimpan…' : 'Simpan'}
-              icon="checkmark"
-              onPress={handleSubmit}
-              disabled={saving}
-            />
-            <DangerButton
-              label="Hapus"
-              icon="trash-outline"
-              onPress={() => setConfirmVisible(true)}
-            />
-          </ButtonRow>
-
-          {scheduleId === null ? null : (
-            <Text style={[styles.hint, { color: today.textMuted }]}>
-              Menghapus jadwal tidak menghapus tugas yang terkait mata kuliah ini.
-            </Text>
-          )}
+            {scheduleId === null ? null : (
+              <Text style={[styles.hint, { color: today.textMuted }]}>
+                Menghapus jadwal tidak menghapus tugas yang terkait mata kuliah ini.
+              </Text>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -582,6 +574,7 @@ const styles = StyleSheet.create({
   },
   newCourseField: {
     marginTop: todaySpacing.fieldGap,
+    marginBottom: todaySpacing.sheetPadding,
   },
   loadingText: {
     ...todayTypography.caption,

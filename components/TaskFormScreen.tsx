@@ -23,22 +23,12 @@ import {
 } from '../lib/validation';
 import { useTheme } from '../theme/useTheme';
 import { ButtonRow, DangerButton, PrimaryButton } from './Buttons';
-import { ChipRow } from './ChipRow';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DateField, TimeField } from './DateTimeField';
-import { FormField } from './FormField';
+import { FormCard, FormRow } from './FormCard';
 import { ScreenHeader } from './ScreenHeader';
+import { SelectRow } from './SelectSheet';
 import { TextField } from './TextField';
-
-/**
- * Form tambah/edit tugas.
- *
- * Relasi mata kuliah bersifat opsional. Daftar pilihannya berasal dari tabel
- * `courses` (identitas mata kuliah), bukan dari satu entri jadwal — sehingga
- * mata kuliah dengan beberapa sesi mingguan tetap satu pilihan.
- */
-
-type CourseOption = { value: string; label: string };
 
 export function TaskFormScreen({ taskId }: { taskId: number | null }) {
   if (taskId === null) {
@@ -122,7 +112,6 @@ function TaskForm({
   const db = useSQLiteContext();
   const router = useRouter();
 
-  // Untuk mode tambah, daftar mata kuliah diambil sendiri lewat hook.
   const coursesQuery = useFocusQuery(listCourses);
   const availableCourses =
     courses ??
@@ -147,10 +136,18 @@ function TaskForm({
     setFieldY((current) => (current[key] === y ? current : { ...current, [key]: y }));
   };
 
-  const courseOptions: CourseOption[] = availableCourses.map((course) => ({
-    value: String(course.id),
-    label: course.name,
-  }));
+  const courseOptions = [
+    { value: null, label: 'Tanpa mata kuliah' },
+    ...availableCourses.map((course) => ({
+      value: String(course.id),
+      label: course.name,
+    })),
+  ];
+
+  const selectedCourse =
+    courseId === null
+      ? null
+      : availableCourses.find((course) => course.id === courseId) ?? null;
 
   const handleSubmit = async () => {
     const nextErrors = validateTaskForm({ title, deadlineAt: deadline.getTime() });
@@ -227,110 +224,106 @@ function TaskForm({
           />
 
           <View style={styles.form}>
-          <FormField
-            label="Judul tugas"
-            error={errors.title}
-            onLayout={(event) => recordFieldY('title', event.nativeEvent.layout.y)}
-          >
-            <TextField
-              value={title}
-              onChangeText={setTitle}
-              placeholder="Misalnya Analisis Putusan Pengadilan"
-              invalid={Boolean(errors.title)}
-              maxLength={140}
-              autoCapitalize="sentences"
-              accessibilityLabel="Judul tugas"
-            />
-          </FormField>
+            <FormCard>
+              <FormRow
+                label="Judul tugas"
+                error={errors.title}
+                onLayout={(event) => recordFieldY('title', event.nativeEvent.layout.y)}
+              >
+                <TextField
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder="Misalnya Analisis Putusan Pengadilan"
+                  maxLength={140}
+                  autoCapitalize="sentences"
+                  invalid={Boolean(errors.title)}
+                  accessibilityLabel="Judul tugas"
+                  inline
+                />
+              </FormRow>
 
-          <FormField
-            label="Tanggal deadline"
-            error={errors.deadlineAt}
-            onLayout={(event) => recordFieldY('deadlineAt', event.nativeEvent.layout.y)}
-          >
-            <DateField
-              value={deadline}
-              onChange={(next) =>
-                setDeadline(
-                  new Date(
-                    next.getFullYear(),
-                    next.getMonth(),
-                    next.getDate(),
-                    deadline.getHours(),
-                    deadline.getMinutes(),
-                    0,
-                    0
-                  )
-                )
-              }
-              invalid={Boolean(errors.deadlineAt)}
-              accessibilityLabel="Tanggal deadline"
-            />
-          </FormField>
+              <FormRow
+                label="Tanggal deadline"
+                error={errors.deadlineAt}
+                onLayout={(event) => recordFieldY('deadlineAt', event.nativeEvent.layout.y)}
+              >
+                <DateField
+                  value={deadline}
+                  onChange={(next) =>
+                    setDeadline(
+                      new Date(
+                        next.getFullYear(),
+                        next.getMonth(),
+                        next.getDate(),
+                        deadline.getHours(),
+                        deadline.getMinutes(),
+                        0,
+                        0
+                      )
+                    )
+                  }
+                  invalid={Boolean(errors.deadlineAt)}
+                  accessibilityLabel="Tanggal deadline"
+                  inline
+                />
+              </FormRow>
 
-          <FormField label="Jam deadline">
-            <TimeField
-              value={deadline}
-              onChange={(next) =>
-                setDeadline(
-                  new Date(
-                    deadline.getFullYear(),
-                    deadline.getMonth(),
-                    deadline.getDate(),
-                    next.getHours(),
-                    next.getMinutes(),
-                    0,
-                    0
-                  )
-                )
-              }
-              accessibilityLabel="Jam deadline"
-            />
-          </FormField>
+              <FormRow label="Jam deadline">
+                <TimeField
+                  value={deadline}
+                  onChange={(next) =>
+                    setDeadline(
+                      new Date(
+                        deadline.getFullYear(),
+                        deadline.getMonth(),
+                        deadline.getDate(),
+                        next.getHours(),
+                        next.getMinutes(),
+                        0,
+                        0
+                      )
+                    )
+                  }
+                  accessibilityLabel="Jam deadline"
+                  inline
+                />
+              </FormRow>
 
-          <FormField
-            label="Mata kuliah"
-            hint={
-              courseOptions.length === 0
-                ? 'Belum ada mata kuliah. Tambahkan lewat menu Jadwal.'
-                : 'Opsional — ketuk pilihan aktif untuk mengosongkan'
-            }
-          >
-            {courseOptions.length > 0 ? (
-              <ChipRow
-                options={courseOptions}
+              <SelectRow
+                label="Mata kuliah"
+                sheetTitle="Pilih mata kuliah"
+                value={selectedCourse?.name ?? 'Tanpa mata kuliah'}
+                placeholder="Pilih mata kuliah"
                 selected={courseId === null ? null : String(courseId)}
+                options={courseOptions}
                 onSelect={(value) => setCourseId(value === null ? null : Number(value))}
-                allowDeselect
-                accessibilityLabel="Pilih mata kuliah"
               />
+            </FormCard>
+
+            {submitError ? (
+              <Text
+                style={[styles.submitError, { color: colors.overdue.text }]}
+                accessibilityLiveRegion="polite"
+              >
+                {submitError}
+              </Text>
             ) : null}
-          </FormField>
 
-          {submitError ? (
-            <Text
-              style={[styles.submitError, { color: colors.overdue.text }]}
-              accessibilityLiveRegion="polite"
-            >
-              {submitError}
-            </Text>
-          ) : null}
-
-          <ButtonRow>
-            <PrimaryButton
-              label={saving ? 'Menyimpan…' : 'Simpan'}
-              icon="checkmark"
-              onPress={handleSubmit}
-              disabled={saving}
-            />
-            {taskId === null ? null : (
-              <DangerButton
-                label="Hapus"
-                icon="trash-outline"
-                onPress={() => setConfirmVisible(true)}
+            <ButtonRow>
+              <PrimaryButton
+                label={saving ? 'Menyimpan…' : 'Simpan'}
+                icon="checkmark"
+                onPress={handleSubmit}
+                disabled={saving}
               />
-            )}
-          </ButtonRow>
+              {taskId === null ? null : (
+                <DangerButton
+                  label="Hapus"
+                  icon="trash-outline"
+                  onPress={() => setConfirmVisible(true)}
+                />
+              )}
+            </ButtonRow>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
