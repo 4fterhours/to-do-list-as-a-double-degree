@@ -3,9 +3,9 @@
 > **Fondasi yang jelas. Siap diimplementasikan.**
 > Satu layar. Dua mode. Satu sistem visual yang konsisten.
 
-Dokumen ini adalah salinan kerja Design Brief sumber untuk proyek ini. Blok **Token TypeScript** di bawah adalah acuan utama nilai visual, dan implementasinya berada di [`lib/tokens.ts`](./lib/tokens.ts). Bila dokumen ini dan kode berbeda, blok token sumber yang menang.
+Dokumen ini adalah salinan kerja Design Brief sumber untuk proyek ini. Blok **Token TypeScript** di bawah adalah acuan utama nilai visual, dan implementasinya berada di [`lib/tokens.ts`](../lib/tokens.ts). Bila dokumen ini dan kode berbeda, blok token sumber yang menang.
 
-> **Pembaruan 2026-12-25:** tampilan aplikasi mengikuti [`design/app.html`](./design/app.html) untuk Hari Ini, Jadwal, Tugas, Form Jadwal, dan Form Tugas. Token visualnya ada di ekspor `today*` dan `colors.today` pada `lib/tokens.ts`, dengan font Plus Jakarta Sans per ketebalan, lineHeight minimal 1.3x, dan jarak antar bagian 28.
+> **Pembaruan 2026-12-25:** tampilan aplikasi mengikuti [`design/app.html`](../design/app.html) untuk Hari Ini, Jadwal, Tugas, Form Jadwal, dan Form Tugas. Token visualnya ada di ekspor `today*` dan `colors.today` pada `lib/tokens.ts`, dengan font Plus Jakarta Sans per ketebalan, lineHeight minimal 1.3x, dan jarak antar bagian 28.
 
 - **Stack:** React Native + Expo (SDK 58) + TypeScript + Expo Router.
 - **Cakupan brief ini:** layar **Hari Ini** sebagai mockup — satu route (`/`), tanpa tab navigator,
