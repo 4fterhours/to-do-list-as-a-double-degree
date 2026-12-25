@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
+import {
+  geometry,
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
-
-/**
- * Tombol aksi. Semua tombol di aplikasi ini punya fungsi nyata (brief 12) dan
- * tinggi minimum `touchTarget` (48 dp) sesuai brief 09.
- */
 
 type ButtonProps = {
   label: string;
@@ -17,7 +18,7 @@ type ButtonProps = {
   accessibilityLabel?: string;
 };
 
-/** Tombol utama: latar accent, teks warna permukaan. */
+/** Tombol utama pill: latar tinta, teks terang. */
 export function PrimaryButton({
   label,
   onPress,
@@ -26,6 +27,7 @@ export function PrimaryButton({
   accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
     <Pressable
@@ -36,19 +38,20 @@ export function PrimaryButton({
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.base,
+        styles.primary,
         {
-          backgroundColor: colors.accent,
+          backgroundColor: today.buttonBackground,
           opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
         },
       ]}
     >
-      {icon ? <Ionicons name={icon} size={geometry.iconSmall} color={colors.background} /> : null}
-      <Text style={[styles.primaryLabel, { color: colors.background }]}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={geometry.iconSmall} color={today.buttonIcon} /> : null}
+      <Text style={[styles.primaryLabel, { color: today.buttonIcon }]}>{label}</Text>
     </Pressable>
   );
 }
 
-/** Tombol sekunder: permukaan + border. */
+/** Tombol sekunder pill: latar kartu, teks utama. */
 export function SecondaryButton({
   label,
   onPress,
@@ -57,6 +60,7 @@ export function SecondaryButton({
   accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
     <Pressable
@@ -67,21 +71,17 @@ export function SecondaryButton({
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.base,
-        {
-          backgroundColor: pressed ? colors.surfaceSubtle : colors.surface,
-          borderColor: colors.border,
-          borderWidth: geometry.borderWidth,
-          opacity: disabled ? 0.5 : 1,
-        },
+        styles.secondary,
+        { backgroundColor: today.card, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 },
       ]}
     >
-      {icon ? <Ionicons name={icon} size={geometry.iconSmall} color={colors.text.primary} /> : null}
-      <Text style={[styles.secondaryLabel, { color: colors.text.primary }]}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={geometry.iconSmall} color={today.textPrimary} /> : null}
+      <Text style={[styles.secondaryLabel, { color: today.textPrimary }]}>{label}</Text>
     </Pressable>
   );
 }
 
-/** Tombol hapus: teks memakai pasangan `overdue`. */
+/** Tombol hapus: tetap tampil di form ubah, memakai pasangan overdue. */
 export function DangerButton({
   label,
   onPress,
@@ -101,10 +101,8 @@ export function DangerButton({
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: pressed ? colors.overdue.background : 'transparent',
-          borderColor: colors.overdue.background,
-          borderWidth: geometry.borderWidth,
-          opacity: disabled ? 0.5 : 1,
+          backgroundColor: colors.overdue.background,
+          opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
         },
       ]}
     >
@@ -114,7 +112,7 @@ export function DangerButton({
   );
 }
 
-/** Baris berisi tombol-tombol dengan jarak seragam. */
+/** Baris tombol dengan jarak 12; tombol melebar memenuhi baris. */
 export function ButtonRow({ children }: { children: React.ReactNode }) {
   return <View style={styles.row}>{children}</View>;
 }
@@ -124,23 +122,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: geometry.touchTarget,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.small,
-    gap: spacing.xxs,
+    flexGrow: 1,
+    minHeight: todaySpacing.submitHeight,
+    paddingHorizontal: todaySpacing.pillButtonPaddingX,
+    borderRadius: radius.pill,
+    gap: todaySpacing.cardInnerGap,
+  },
+  primary: {
+    minHeight: todaySpacing.submitHeight,
+  },
+  secondary: {
+    minHeight: todaySpacing.pillButtonHeight,
   },
   primaryLabel: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.submitButton,
+    fontFamily: todayFontFamily.semiBold,
   },
   secondaryLabel: {
-    ...typography.body,
-    fontFamily,
+    ...todayTypography.pillButton,
+    fontFamily: todayFontFamily.semiBold,
   },
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.xs,
-    marginTop: spacing.md,
+    gap: todaySpacing.buttonGap,
   },
 });

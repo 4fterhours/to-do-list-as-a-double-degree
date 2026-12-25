@@ -2,22 +2,22 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getAllTasks, setTaskCompleted } from '../db/tasks';
 import type { Task } from '../db/types';
 import { useFocusQuery } from '../hooks/useFocusQuery';
-import { breakpoint, fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
+import {
+  geometry,
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { formatDeadlineDate, getDeadlineState } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
 import { ScreenHeader } from './ScreenHeader';
-import { StatusLabel } from './StatusLabel';
-
-/**
- * Daftar seluruh tugas: belum selesai (urut deadline) lalu selesai.
- * Menandai selesai / membuka kembali langsung tersimpan ke SQLite.
- */
 
 type Section = {
   title: string;
@@ -26,11 +26,9 @@ type Section = {
 
 export function TasksScreen() {
   const { colors } = useTheme();
+  const today = colors.today;
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const { state, reload } = useFocusQuery(getAllTasks);
-
-  const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
 
   const tasks = state.status === 'ready' ? state.data : [];
   const pending = tasks.filter((task) => !task.isCompleted);
@@ -43,19 +41,15 @@ export function TasksScreen() {
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      style={[styles.safeArea, { backgroundColor: today.background }]}
       edges={['top', 'bottom']}
     >
       <SectionList
         sections={sections}
         keyExtractor={(item) => String(item.id)}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{
-          paddingHorizontal: horizontalPadding,
-          paddingBottom: spacing.xxl,
-        }}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={RowDivider}
         ListHeaderComponent={
           <View>
             <ScreenHeader
@@ -76,18 +70,24 @@ export function TasksScreen() {
           </View>
         }
         renderSectionHeader={({ section }) => (
-          <Text style={[styles.sectionTitle, { color: colors.text.secondary }]}>
+          <Text style={[styles.sectionTitle, { color: today.textPrimary }]}>
             {section.title}
           </Text>
         )}
-        renderItem={({ item }) => <TaskManageRow task={item} onChanged={reload} />}
+        renderItem={({ item, index, section }) => (
+          <TaskManageRow
+            task={item}
+            onChanged={reload}
+            isLast={index === section.data.length - 1}
+          />
+        )}
         ListEmptyComponent={
           state.status === 'ready' ? (
             <View style={styles.empty}>
-              <Text style={[styles.emptyTitle, { color: colors.text.primary }]}>
+              <Text style={[styles.emptyTitle, { color: today.textPrimary }]}>
                 Belum ada tugas.
               </Text>
-              <Text style={[styles.emptyCaption, { color: colors.text.secondary }]}>
+              <Text style={[styles.emptyCaption, { color: today.textMuted }]}>
                 Tambahkan tugas agar muncul di layar Hari Ini sesuai deadlinenya.
               </Text>
             </View>
@@ -98,8 +98,17 @@ export function TasksScreen() {
   );
 }
 
-function TaskManageRow({ task, onChanged }: { task: Task; onChanged: () => void }) {
+function TaskManageRow({
+  task,
+  onChanged,
+  isLast,
+}: {
+  task: Task;
+  onChanged: () => void;
+  isLast: boolean;
+}) {
   const { colors } = useTheme();
+  const today = colors.today;
   const db = useSQLiteContext();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -126,63 +135,59 @@ function TaskManageRow({ task, onChanged }: { task: Task; onChanged: () => void 
   };
 
   return (
-    <View style={styles.row}>
-      <Pressable
-        onPress={() => router.push(`/tugas/${task.id}`)}
-        accessibilityRole="button"
-        accessibilityLabel={`${task.title}, ${course}, ${date}, ${statusLabel}. Ketuk untuk mengubah.`}
-        style={({ pressed }) => [
-          styles.rowMain,
-          { backgroundColor: pressed ? colors.surfaceSubtle : 'transparent' },
-        ]}
-      >
-        <View style={styles.metaRow}>
-          <Text style={[styles.courseName, { color: colors.text.secondary }]}>{course}</Text>
-          {task.isCompleted ? (
-            <StatusLabel tone="complete" label="Selesai" />
-          ) : (
-            <StatusLabel tone={deadline.tone} label={deadline.label} />
-          )}
-        </View>
-
-        <Text style={[styles.title, { color: colors.text.primary }]}>{task.title}</Text>
-
-        <View style={styles.dateRow}>
-          <Ionicons
-            name="calendar-outline"
-            size={geometry.iconSmall}
-            color={colors.text.secondary}
-          />
-          <Text style={[styles.meta, { color: colors.text.secondary }]}>{date}</Text>
-        </View>
-      </Pressable>
-
-      <View style={styles.rowActions}>
+    <View style={[styles.row, { marginBottom: isLast ? 0 : todaySpacing.cardGap }]}>
+      <View style={[styles.card, { backgroundColor: today.card }]}>
         <Pressable
           onPress={toggle}
           disabled={busy}
-          accessibilityRole="button"
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: task.isCompleted, disabled: busy, busy }}
           accessibilityLabel={
             task.isCompleted ? `Buka kembali ${task.title}` : `Tandai selesai ${task.title}`
           }
-          accessibilityState={{ disabled: busy, busy }}
           style={({ pressed }) => [
-            styles.toggle,
+            styles.checkbox,
             {
-              borderColor: colors.border,
-              backgroundColor: pressed ? colors.surfaceSubtle : 'transparent',
-              opacity: busy ? 0.5 : 1,
+              backgroundColor: task.isCompleted ? today.textMuted : today.background,
+              opacity: busy ? 0.5 : pressed ? 0.7 : 1,
             },
           ]}
         >
-          <Ionicons
-            name={task.isCompleted ? 'arrow-undo-outline' : 'checkmark-circle-outline'}
-            size={geometry.iconSmall}
-            color={colors.accent}
-          />
-          <Text style={[styles.toggleLabel, { color: colors.text.primary }]}>
-            {busy ? 'Menyimpan…' : task.isCompleted ? 'Buka kembali' : 'Tandai selesai'}
-          </Text>
+          {task.isCompleted ? (
+            <Ionicons name="checkmark" size={geometry.iconSmall} color={today.card} />
+          ) : null}
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push(`/tugas/${task.id}`)}
+          accessibilityRole="button"
+          accessibilityLabel={`${task.title}, ${course}, ${date}, ${statusLabel}. Ketuk untuk mengubah.`}
+          style={({ pressed }) => [styles.main, { opacity: pressed ? 0.7 : 1 }]}
+        >
+          <View style={styles.info}>
+            <Text
+              style={[
+                styles.title,
+                {
+                  color: task.isCompleted ? today.textMuted : today.textPrimary,
+                  textDecorationLine: task.isCompleted ? 'line-through' : 'none',
+                },
+              ]}
+            >
+              {task.title}
+            </Text>
+            <Text style={[styles.course, { color: today.textMuted }]}>{course}</Text>
+          </View>
+
+          {task.isCompleted ? (
+            <Text style={[styles.deadlineText, { color: today.textMuted }]}>Selesai</Text>
+          ) : (
+            <View style={[styles.chip, { backgroundColor: today.accent }]}>
+              <Text style={[styles.chipText, { color: today.accentText }]}>
+                {deadline.label}
+              </Text>
+            </View>
+          )}
         </Pressable>
       </View>
 
@@ -198,33 +203,26 @@ function TaskManageRow({ task, onChanged }: { task: Task; onChanged: () => void 
   );
 }
 
-function RowDivider() {
-  const { colors } = useTheme();
-  return <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />;
-}
-
 function ReadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
-    <View style={styles.errorBox}>
-      <Text style={[styles.errorTitle, { color: colors.text.primary }]}>
+    <View style={[styles.errorBox, { backgroundColor: today.card }]}>
+      <Text style={[styles.errorTitle, { color: today.textPrimary }]}>
         Tugas belum dapat dimuat
       </Text>
-      <Text style={[styles.emptyCaption, { color: colors.text.secondary }]}>{message}</Text>
+      <Text style={[styles.emptyCaption, { color: today.textMuted }]}>{message}</Text>
       <Pressable
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel="Coba lagi memuat tugas"
         style={({ pressed }) => [
           styles.retry,
-          {
-            borderColor: colors.border,
-            backgroundColor: pressed ? colors.surfaceSubtle : 'transparent',
-          },
+          { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
         ]}
       >
-        <Text style={[styles.retryText, { color: colors.accent }]}>Coba lagi</Text>
+        <Text style={[styles.retryText, { color: today.buttonIcon }]}>Coba lagi</Text>
       </Pressable>
     </View>
   );
@@ -234,110 +232,106 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
+  content: {
+    paddingTop: todaySpacing.screenTop,
+    paddingHorizontal: todaySpacing.screenX,
+    paddingBottom: todaySpacing.screenBottom,
+  },
   sectionTitle: {
-    ...typography.label,
-    fontFamily,
-    textTransform: 'uppercase',
-    marginTop: spacing.lg,
-    marginBottom: spacing.xs,
+    ...todayTypography.sectionTitle,
+    fontFamily: todayFontFamily.bold,
+    marginTop: todaySpacing.sectionGap,
+    marginBottom: todaySpacing.cardGap,
   },
   row: {
-    paddingVertical: spacing.xs,
-  },
-  rowMain: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    marginHorizontal: -spacing.xs,
-    borderRadius: radius.small,
-  },
-  rowDivider: {
-    height: geometry.dividerWidth,
-    width: '100%',
-  },
-  metaRow: {
+    marginBottom: todaySpacing.cardGap,
+  },  card: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-start',
-    gap: spacing.xs,
+    alignItems: 'center',
+    gap: todaySpacing.rowGap,
+    borderRadius: radius.card,
+    padding: todaySpacing.cardPadding,
   },
-  courseName: {
-    ...typography.caption,
-    fontFamily,
-    flexShrink: 1,
-    flexGrow: 1,
+  checkbox: {
+    width: todaySpacing.checkboxSize,
+    height: todaySpacing.checkboxSize,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  main: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: todaySpacing.cardGap,
+  },
+  info: {
+    flex: 1,
+    minWidth: 0,
+    gap: todaySpacing.infoGap,
   },
   title: {
-    ...typography.taskTitle,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.taskTitle,
+    fontFamily: todayFontFamily.semiBold,
   },
-  dateRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xs,
+  course: {
+    ...todayTypography.taskCourse,
+    fontFamily: todayFontFamily.regular,
   },
-  meta: {
-    ...typography.caption,
-    fontFamily,
-    marginLeft: spacing.xxs,
-    flexShrink: 1,
+  chip: {
+    borderRadius: radius.pill,
+    paddingVertical: todaySpacing.chipPaddingY,
+    paddingHorizontal: todaySpacing.chipPaddingX,
+    flexShrink: 0,
   },
-  rowActions: {
-    alignItems: 'flex-start',
-    paddingHorizontal: spacing.xs,
-    marginHorizontal: -spacing.xs,
-    paddingBottom: spacing.sm,
+  chipText: {
+    ...todayTypography.deadlineChip,
+    fontFamily: todayFontFamily.semiBold,
   },
-  toggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: geometry.touchTarget,
-    paddingHorizontal: spacing.sm,
-    borderWidth: geometry.borderWidth,
-    borderRadius: radius.small,
-    gap: spacing.xxs,
-  },
-  toggleLabel: {
-    ...typography.caption,
-    fontFamily,
+  deadlineText: {
+    ...todayTypography.deadlineText,
+    fontFamily: todayFontFamily.medium,
+    flexShrink: 0,
   },
   rowError: {
-    ...typography.caption,
-    fontFamily,
-    paddingHorizontal: spacing.xs,
-    marginHorizontal: -spacing.xs,
-    paddingBottom: spacing.sm,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
+    marginTop: todaySpacing.infoGap,
   },
   empty: {
-    paddingVertical: spacing.xl,
+    marginTop: todaySpacing.sectionGap,
   },
   emptyTitle: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.emptyTitle,
+    fontFamily: todayFontFamily.semiBold,
   },
   emptyCaption: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.body,
+    fontFamily: todayFontFamily.regular,
+    marginTop: todaySpacing.infoGap,
   },
   errorBox: {
-    paddingVertical: spacing.md,
+    borderRadius: radius.card,
+    padding: todaySpacing.cardPadding,
+    marginTop: todaySpacing.sectionGap,
+    gap: todaySpacing.cardGap,
   },
   errorTitle: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.errorTitle,
+    fontFamily: todayFontFamily.semiBold,
   },
   retry: {
     alignSelf: 'flex-start',
-    minHeight: geometry.touchTarget,
     justifyContent: 'center',
-    marginTop: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderWidth: geometry.borderWidth,
-    borderRadius: radius.small,
+    minHeight: todaySpacing.pillButtonHeight,
+    paddingHorizontal: todaySpacing.pillButtonPaddingX,
+    borderRadius: radius.pill,
   },
   retryText: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.pillButton,
+    fontFamily: todayFontFamily.semiBold,
   },
 });

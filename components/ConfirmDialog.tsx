@@ -1,12 +1,18 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, geometry, overlay, radius, spacing, typography } from '../lib/tokens';
+import {
+  geometry,
+  overlay,
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 import { DangerButton, SecondaryButton } from './Buttons';
 
 /**
- * Dialog konfirmasi penghapusan. Memakai `Modal` bawaan React Native agar
- * tidak menambah dependency, dengan warna dan radius dari token.
+ * Dialog konfirmasi penghapusan dengan gaya kartu Hari Ini.
  */
 
 type Props = {
@@ -29,6 +35,7 @@ export function ConfirmDialog({
   busy = false,
 }: Props) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
     <Modal
@@ -40,7 +47,6 @@ export function ConfirmDialog({
       }}
     >
       <View style={styles.backdrop}>
-        {/* Ketuk latar menutup dialog; tidak bisa ditutup saat proses hapus berjalan. */}
         <Pressable
           style={styles.backdropFill}
           onPress={onCancel}
@@ -50,13 +56,13 @@ export function ConfirmDialog({
         />
 
         <View
-          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          style={[styles.card, { backgroundColor: today.card }]}
           accessibilityViewIsModal
         >
-          <Text style={[styles.title, { color: colors.text.primary }]} accessibilityRole="header">
+          <Text style={[styles.title, { color: today.textPrimary }]} accessibilityRole="header">
             {title}
           </Text>
-          <Text style={[styles.message, { color: colors.text.secondary }]}>{message}</Text>
+          <Text style={[styles.message, { color: today.textMuted }]}>{message}</Text>
 
           <View style={styles.actions}>
             <SecondaryButton label="Batal" onPress={onCancel} disabled={busy} />
@@ -78,8 +84,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.lg,
-    // Scrim gelap transparan hanya untuk dialog, bukan dekorasi layar.
+    padding: todaySpacing.screenX,
     backgroundColor: overlay.scrim,
   },
   backdropFill: {
@@ -91,24 +96,22 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    borderRadius: radius.card,
-    borderWidth: geometry.borderWidth,
-    padding: spacing.lg,
+    borderRadius: radius.large,
+    padding: todaySpacing.darkCardPadding,
   },
   title: {
-    ...typography.section,
-    fontFamily,
+    ...todayTypography.sectionTitle,
+    fontFamily: todayFontFamily.bold,
   },
   message: {
-    ...typography.body,
-    fontFamily,
-    marginTop: spacing.xs,
+    ...todayTypography.body,
+    fontFamily: todayFontFamily.regular,
+    marginTop: todaySpacing.cardInnerGap,
   },
   actions: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
     flexWrap: 'wrap',
-    gap: spacing.xs,
-    marginTop: spacing.lg,
+    gap: todaySpacing.buttonGap,
+    marginTop: todaySpacing.darkMetaGap,
   },
 });

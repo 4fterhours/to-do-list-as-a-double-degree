@@ -1,32 +1,20 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getAllSchedules } from '../db/schedules';
 import type { Schedule } from '../db/types';
 import { useFocusQuery } from '../hooks/useFocusQuery';
 import {
-  breakpoint,
-  fontFamily,
-  geometry,
   radius,
-  spacing,
-  typography,
+  tabularNumbers,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
 } from '../lib/tokens';
-import { formatTimeRange } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
 import { ReminderStatusCard } from './ReminderStatusCard';
 import { ScreenHeader } from './ScreenHeader';
-
-/**
- * Daftar seluruh jadwal mingguan, dikelompokkan per hari dengan urutan
- * **Senin → Minggu**. Urutan itu berasal dari `getAllSchedules`
- * (`ORDER BY ((day_of_week + 6) % 7)`), bukan dari pengurutan di komponen:
- * layar hanya menyisipkan judul hari saat nilai `dayOfWeek` berubah.
- * Ketuk satu baris untuk mengedit. Tidak ada data contoh di layar ini: isinya
- * selalu berasal dari SQLite.
- */
 
 const WEEK_LABELS: Record<number, string> = {
   0: 'Minggu',
@@ -40,28 +28,22 @@ const WEEK_LABELS: Record<number, string> = {
 
 export function SchedulesScreen() {
   const { colors } = useTheme();
+  const today = colors.today;
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const { state, reload } = useFocusQuery(getAllSchedules);
-
-  const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
 
   const schedules = state.status === 'ready' ? state.data : [];
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      style={[styles.safeArea, { backgroundColor: today.background }]}
       edges={['top', 'bottom']}
     >
       <FlatList
         data={schedules}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{
-          paddingHorizontal: horizontalPadding,
-          paddingBottom: spacing.xxl,
-        }}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={RowDivider}
         ListHeaderComponent={
           <View>
             <ScreenHeader
@@ -85,25 +67,28 @@ export function SchedulesScreen() {
         renderItem={({ item, index }) => {
           const showDayHeader =
             index === 0 || schedules[index - 1].dayOfWeek !== item.dayOfWeek;
+          const isLastOfDay =
+            index === schedules.length - 1 ||
+            schedules[index + 1].dayOfWeek !== item.dayOfWeek;
 
           return (
             <View>
               {showDayHeader ? (
-                <Text style={[styles.dayHeader, { color: colors.text.secondary }]}>
+                <Text style={[styles.dayHeader, { color: today.textPrimary }]}>
                   {WEEK_LABELS[item.dayOfWeek]}
                 </Text>
               ) : null}
-              <ScheduleRow schedule={item} />
+              <ScheduleCard schedule={item} isLastOfDay={isLastOfDay} />
             </View>
           );
         }}
         ListEmptyComponent={
           state.status === 'ready' ? (
             <View style={styles.empty}>
-              <Text style={[styles.emptyTitle, { color: colors.text.primary }]}>
+              <Text style={[styles.emptyTitle, { color: today.textPrimary }]}>
                 Belum ada jadwal.
               </Text>
-              <Text style={[styles.emptyCaption, { color: colors.text.secondary }]}>
+              <Text style={[styles.emptyCaption, { color: today.textMuted }]}>
                 Tambahkan kelas pertama agar muncul di layar Hari Ini.
               </Text>
             </View>
@@ -114,68 +99,66 @@ export function SchedulesScreen() {
   );
 }
 
-function ScheduleRow({ schedule }: { schedule: Schedule }) {
+function ScheduleCard({
+  schedule,
+  isLastOfDay,
+}: {
+  schedule: Schedule;
+  isLastOfDay: boolean;
+}) {
   const { colors } = useTheme();
+  const today = colors.today;
   const router = useRouter();
-
   const room = schedule.room ?? 'Ruang belum ditentukan';
 
   return (
     <Pressable
       onPress={() => router.push(`/jadwal/${schedule.id}`)}
       accessibilityRole="button"
-      accessibilityLabel={`${schedule.courseName}, ${WEEK_LABELS[schedule.dayOfWeek]}, ${formatTimeRange(
-        schedule.startTime,
-        schedule.endTime
-      )}, ${room}. Ketuk untuk mengedit.`}
+      accessibilityLabel={`${schedule.courseName}, ${WEEK_LABELS[schedule.dayOfWeek]}, ${schedule.startTime} sampai ${schedule.endTime}, ${room}. Ketuk untuk mengedit.`}
       style={({ pressed }) => [
-        styles.row,
-        { backgroundColor: pressed ? colors.surfaceSubtle : 'transparent' },
+        styles.card,
+        {
+          backgroundColor: today.card,
+          marginBottom: isLastOfDay ? 0 : todaySpacing.cardGap,
+          opacity: pressed ? 0.7 : 1,
+        },
       ]}
     >
-      <View style={styles.rowText}>
-        <Text style={[styles.courseName, { color: colors.text.primary }]}>
-          {schedule.courseName}
+      <View style={styles.timeColumn}>
+        <Text style={[styles.timeStart, { color: today.textPrimary }]}>
+          {schedule.startTime}
         </Text>
-        <Text style={[styles.rowMeta, { color: colors.text.secondary }]}>
-          {formatTimeRange(schedule.startTime, schedule.endTime)} · {room}
-        </Text>
-        <Text style={[styles.rowMeta, { color: colors.text.muted }]}>
-          Pengingat {schedule.reminderMinutes} menit sebelum
-        </Text>
+        <Text style={[styles.timeEnd, { color: today.textMuted }]}>{schedule.endTime}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={geometry.iconSmall} color={colors.text.muted} />
+      <View style={styles.info}>
+        <Text style={[styles.course, { color: today.textPrimary }]}>{schedule.courseName}</Text>
+        <Text style={[styles.room, { color: today.textMuted }]}>{room}</Text>
+      </View>
     </Pressable>
   );
 }
 
-function RowDivider() {
-  const { colors } = useTheme();
-  return <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />;
-}
-
 function ReadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
-    <View style={styles.errorBox}>
-      <Text style={[styles.errorTitle, { color: colors.text.primary }]}>
+    <View style={[styles.errorBox, { backgroundColor: today.card }]}>
+      <Text style={[styles.errorTitle, { color: today.textPrimary }]}>
         Jadwal belum dapat dimuat
       </Text>
-      <Text style={[styles.errorDetail, { color: colors.text.secondary }]}>{message}</Text>
+      <Text style={[styles.errorDetail, { color: today.textMuted }]}>{message}</Text>
       <Pressable
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel="Coba lagi memuat jadwal"
         style={({ pressed }) => [
           styles.retry,
-          {
-            borderColor: colors.border,
-            backgroundColor: pressed ? colors.surfaceSubtle : 'transparent',
-          },
+          { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
         ]}
       >
-        <Text style={[styles.retryText, { color: colors.accent }]}>Coba lagi</Text>
+        <Text style={[styles.retryText, { color: today.buttonIcon }]}>Coba lagi</Text>
       </Pressable>
     </View>
   );
@@ -185,74 +168,87 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
-  dayHeader: {
-    ...typography.label,
-    fontFamily,
-    textTransform: 'uppercase',
-    marginTop: spacing.lg,
-    marginBottom: spacing.xs,
+  content: {
+    paddingTop: todaySpacing.screenTop,
+    paddingHorizontal: todaySpacing.screenX,
+    paddingBottom: todaySpacing.screenBottom,
   },
-  row: {
+  dayHeader: {
+    ...todayTypography.sectionTitle,
+    fontFamily: todayFontFamily.bold,
+    marginTop: todaySpacing.sectionGap,
+    marginBottom: todaySpacing.cardGap,
+  },
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: geometry.touchTarget,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xs,
-    marginHorizontal: -spacing.xs,
-    borderRadius: radius.small,
+    gap: todaySpacing.scheduleGap,
+    borderRadius: radius.card,
+    padding: todaySpacing.cardPadding,
   },
-  rowDivider: {
-    height: geometry.dividerWidth,
-    width: '100%',
+  timeColumn: {
+    width: todaySpacing.scheduleColumn,
+    flexShrink: 0,
+    gap: todaySpacing.infoGap,
   },
-  rowText: {
+  timeStart: {
+    ...todayTypography.scheduleTime,
+    ...tabularNumbers,
+    fontFamily: todayFontFamily.bold,
+  },
+  timeEnd: {
+    ...todayTypography.caption,
+    ...tabularNumbers,
+    fontFamily: todayFontFamily.medium,
+  },
+  info: {
     flex: 1,
-    marginRight: spacing.sm,
+    minWidth: 0,
+    gap: todaySpacing.infoGap,
   },
-  courseName: {
-    ...typography.bodyStrong,
-    fontFamily,
+  course: {
+    ...todayTypography.scheduleCourse,
+    fontFamily: todayFontFamily.semiBold,
   },
-  rowMeta: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+  room: {
+    ...todayTypography.scheduleRoom,
+    fontFamily: todayFontFamily.regular,
   },
   empty: {
-    paddingVertical: spacing.xl,
+    marginTop: todaySpacing.sectionGap,
   },
   emptyTitle: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.emptyTitle,
+    fontFamily: todayFontFamily.semiBold,
   },
   emptyCaption: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.body,
+    fontFamily: todayFontFamily.regular,
+    marginTop: todaySpacing.infoGap,
   },
   errorBox: {
-    paddingVertical: spacing.md,
+    borderRadius: radius.card,
+    padding: todaySpacing.cardPadding,
+    marginTop: todaySpacing.sectionGap,
+    gap: todaySpacing.cardGap,
   },
   errorTitle: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.errorTitle,
+    fontFamily: todayFontFamily.semiBold,
   },
   errorDetail: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.body,
+    fontFamily: todayFontFamily.regular,
   },
   retry: {
     alignSelf: 'flex-start',
-    minHeight: geometry.touchTarget,
     justifyContent: 'center',
-    marginTop: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderWidth: geometry.borderWidth,
-    borderRadius: radius.small,
+    minHeight: todaySpacing.pillButtonHeight,
+    paddingHorizontal: todaySpacing.pillButtonPaddingX,
+    borderRadius: radius.pill,
   },
   retryText: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.pillButton,
+    fontFamily: todayFontFamily.semiBold,
   },
 });

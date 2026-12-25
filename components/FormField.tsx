@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, spacing, typography, typographyExtras } from '../lib/tokens';
+import {
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 
 /**
  * Label + isi + pesan kesalahan untuk satu field form.
- * Pesan kesalahan memakai pasangan `overdue` dan selalu berupa teks, sehingga
- * status tidak bergantung pada warna saja (brief 09).
  */
 
 type Props = {
@@ -20,10 +22,11 @@ type Props = {
 
 export function FormField({ label, hint, error, onLayout, children }: Props) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
     <View style={styles.container} onLayout={onLayout}>
-      <Text style={[styles.label, { color: colors.text.secondary }]}>{label}</Text>
+      <Text style={[styles.label, { color: today.textPrimary }]}>{label}</Text>
       {children}
       {error ? (
         <Text
@@ -33,7 +36,7 @@ export function FormField({ label, hint, error, onLayout, children }: Props) {
           {error}
         </Text>
       ) : hint ? (
-        <Text style={[styles.message, { color: colors.text.muted }]}>{hint}</Text>
+        <Text style={[styles.message, { color: today.textMuted }]}>{hint}</Text>
       ) : null}
     </View>
   );
@@ -41,16 +44,14 @@ export function FormField({ label, hint, error, onLayout, children }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: spacing.md,
+    gap: todaySpacing.fieldGap,
   },
   label: {
-    ...typographyExtras.captionStrong,
-    fontFamily,
-    marginBottom: spacing.xxs,
+    ...todayTypography.fieldLabel,
+    fontFamily: todayFontFamily.semiBold,
   },
   message: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
   },
 });

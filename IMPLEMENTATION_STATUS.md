@@ -502,6 +502,25 @@ FR-B7 (kelola/ganti nama mata kuliah) dan K10 (notifikasi deadline) tetap **tida
 tablet, TalkBack, animasi scroll ke error, dialog modal), build APK/EAS baru, dan uji komponen UI otomatis
 (komponen `.tsx` belum tercakup `npm test`). Tidak ada APK yang dibangun pada tahap ini.
 
+### 7.9 Desain Hari Ini dari design/app.html (2026-12-25)
+
+**Ruang lingkup:** hanya layar Hari Ini (`components/TodayScreen.tsx`, `components/NextClassCard.tsx`,
+`components/TaskRow.tsx`), token ditambahkan di `lib/tokens.ts`, dan pemuatan font Plus Jakarta Sans
+lewat `expo-font` + `@expo-google-fonts/plus-jakarta-sans` di `src/app/_layout.tsx`.
+**Tidak berubah:** skema SQLite, migrasi/seed, CRUD, notifikasi lokal, dan logika waktu.
+
+- Warna light/dark ada di `colors.today`; radius tambahan `radius.large`; tipografi, font per ketebalan,
+  dan jarak ada di `todayTypography`, `todayFontFamily`, `todaySpacing`.
+- Tombol `+` membuka `/tugas/baru`; kartu hitam menampilkan kelas berlangsung, lalu kelas berikutnya,
+  lalu "Kelas hari ini selesai"; seksi Berikutnya dan Tugas memakai tautan ke `/jadwal` dan `/tugas`.
+- State memuat, error, dan kosong dipertahankan.
+
+**Pemeriksaan (2026-12-25, Windows):** `npm test` **191/191 lulus** (41 suite); `npx tsc --noEmit` **exit 0**.
+Belum diverifikasi visual di perangkat.
+
+**Lanjutan 2026-12-25:** kerapatan Hari Ini diperbaiki (kartu hitam 24/12/20, kartu jadwal & tugas padding 20 dengan jarak judul–teks kecil 6 dan antar kartu 12, jarak antar bagian 28, lineHeight ≥ 1.3x dan judul besar 1.2x). Gaya serta komponen bersama (`ScreenHeader`, `FormField`, `TextField`, `ChipRow`, `DateTimeField`, `Buttons`, `ConfirmDialog`, `ReminderStatusCard`) diterapkan juga ke Jadwal, Tugas, Form Jadwal, dan Form Tugas; tombol Hapus di form ubah tetap ada. Database, logika, routing, notifikasi, dan dependency tidak berubah.
+Pemeriksaan ulang: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
+
 ---
 
 ## 9. Status konfigurasi EAS (audit Fase 3)

@@ -1,14 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
+import {
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 
 /**
- * Deretan pilihan berbentuk chip (hari dalam minggu, mata kuliah).
- * Pilihan membungkus ke baris berikutnya agar semua opsi terlihat tanpa
- * geser horizontal tersembunyi. Tinggi chip mengikuti touchTarget 48 dp;
- * pilihan aktif ditandai warna `accent` + accessibilityState selected, dan
- * state pressed memberi umpan balik visual tanpa menggeser layout.
+ * Chip pilihan (hari, mata kuliah): pill, membungkus ke baris berikutnya.
+ * Tidak aktif = latar kartu; aktif = latar tinta + teks terang.
  */
 
 export type ChipOption = {
@@ -20,7 +22,6 @@ type Props = {
   options: readonly ChipOption[];
   selected: string | null;
   onSelect: (value: string | null) => void;
-  /** Bila true, ketuk chip yang aktif membatalkan pilihan. */
   allowDeselect?: boolean;
   accessibilityLabel: string;
 };
@@ -33,6 +34,7 @@ export function ChipRow({
   accessibilityLabel,
 }: Props) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
     <View style={styles.content} accessibilityLabel={accessibilityLabel}>
@@ -45,23 +47,22 @@ export function ChipRow({
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={option.label}
+            hitSlop={todaySpacing.chipGap}
             style={({ pressed }) => [
               styles.chip,
               {
-                backgroundColor: isSelected
-                  ? colors.accent
-                  : pressed
-                    ? colors.surfaceSubtle
-                    : colors.surface,
-                borderColor: isSelected ? colors.accent : colors.border,
+                backgroundColor: isSelected ? today.buttonBackground : today.card,
+                opacity: pressed ? 0.7 : 1,
               },
             ]}
           >
             <Text
               style={[
                 styles.label,
-                // Teks pada latar accent memakai warna permukaan agar kontras.
-                { color: isSelected ? colors.background : colors.text.primary },
+                {
+                  color: isSelected ? today.buttonIcon : today.textPrimary,
+                  fontFamily: isSelected ? todayFontFamily.semiBold : todayFontFamily.medium,
+                },
               ]}
             >
               {option.label}
@@ -78,19 +79,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'flex-start',
-    gap: spacing.xs,
+    gap: todaySpacing.chipGap,
   },
   chip: {
-    minHeight: geometry.touchTarget,
+    minHeight: todaySpacing.chipHeight,
     justifyContent: 'center',
     maxWidth: '100%',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: todaySpacing.chipPaddingHorizontal,
     borderRadius: radius.pill,
-    borderWidth: geometry.borderWidth,
   },
   label: {
-    ...typography.caption,
-    fontFamily,
+    ...todayTypography.chip,
     flexShrink: 1,
   },
 });

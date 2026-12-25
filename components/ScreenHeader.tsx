@@ -2,20 +2,23 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, geometry, radius, spacing, typography, typographyExtras } from '../lib/tokens';
+import {
+  geometry,
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 
 /**
- * Header layar pengelolaan: tombol kembali (target sentuh 48 dp) + judul.
- * Dipakai di layar Jadwal dan Tugas agar tidak bergantung pada header bawaan
- * Stack, sehingga warna dan tipografi tetap dari token.
+ * Header layar pengelolaan: tombol kembali bulat + judul + aksi pill.
+ * Dipakai bersama oleh Jadwal, Tugas, dan form.
  */
 
 type Props = {
   title: string;
-  /** Teks kecil di bawah judul, mis. jumlah data. */
   subtitle?: string;
-  /** Aksi utama di sisi kanan header, mis. "Tambah". */
   actionLabel?: string;
   actionIcon?: keyof typeof Ionicons.glyphMap;
   actionAccessibilityLabel?: string;
@@ -31,6 +34,7 @@ export function ScreenHeader({
   onAction,
 }: Props) {
   const { colors } = useTheme();
+  const today = colors.today;
   const router = useRouter();
 
   return (
@@ -39,21 +43,21 @@ export function ScreenHeader({
         onPress={() => router.back()}
         accessibilityRole="button"
         accessibilityLabel="Kembali"
-        hitSlop={spacing.xs}
+        hitSlop={todaySpacing.cardGap}
         style={({ pressed }) => [
           styles.backButton,
-          { backgroundColor: pressed ? colors.surfaceSubtle : 'transparent' },
+          { backgroundColor: today.card, opacity: pressed ? 0.7 : 1 },
         ]}
       >
-        <Ionicons name="chevron-back" size={geometry.icon} color={colors.text.primary} />
+        <Ionicons name="chevron-back" size={geometry.icon} color={today.textPrimary} />
       </Pressable>
 
       <View style={styles.titleColumn}>
-        <Text style={[styles.title, { color: colors.text.primary }]} accessibilityRole="header">
+        <Text style={[styles.title, { color: today.textPrimary }]} accessibilityRole="header">
           {title}
         </Text>
         {subtitle ? (
-          <Text style={[styles.subtitle, { color: colors.text.secondary }]}>{subtitle}</Text>
+          <Text style={[styles.subtitle, { color: today.textMuted }]}>{subtitle}</Text>
         ) : null}
       </View>
 
@@ -64,13 +68,13 @@ export function ScreenHeader({
           accessibilityLabel={actionAccessibilityLabel ?? actionLabel}
           style={({ pressed }) => [
             styles.actionButton,
-            { backgroundColor: pressed ? colors.surfaceSubtle : 'transparent' },
+            { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
           ]}
         >
           {actionIcon ? (
-            <Ionicons name={actionIcon} size={geometry.iconSmall} color={colors.accent} />
+            <Ionicons name={actionIcon} size={geometry.iconSmall} color={today.buttonIcon} />
           ) : null}
-          <Text style={[styles.actionLabel, { color: colors.accent }]}>{actionLabel}</Text>
+          <Text style={[styles.actionLabel, { color: today.buttonIcon }]}>{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -81,41 +85,41 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: spacing.md,
+    gap: todaySpacing.cardGap,
   },
   backButton: {
     width: geometry.touchTarget,
     height: geometry.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: -spacing.sm,
-    borderRadius: radius.small,
+    borderRadius: radius.pill,
+    flexShrink: 0,
   },
   titleColumn: {
     flex: 1,
     minWidth: 0,
-    marginLeft: spacing.xxs,
+    gap: todaySpacing.infoGap,
   },
   title: {
-    ...typography.section,
-    fontFamily,
+    ...todayTypography.pageTitle,
+    fontFamily: todayFontFamily.bold,
   },
   subtitle: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: geometry.touchTarget,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radius.small,
-    gap: spacing.xxs,
+    minHeight: todaySpacing.pillButtonHeight,
+    paddingHorizontal: todaySpacing.pillButtonPaddingX,
+    borderRadius: radius.pill,
+    gap: todaySpacing.cardInnerGap,
+    flexShrink: 0,
   },
   actionLabel: {
-    ...typographyExtras.captionStrong,
-    fontFamily,
+    ...todayTypography.pillButton,
+    fontFamily: todayFontFamily.semiBold,
   },
 });

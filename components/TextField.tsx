@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
-import { fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
+import {
+  geometry,
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 
 /**
- * Input teks dengan gaya token: border 1, radius.small, tinggi minimum
- * touchTarget (48 dp) agar nyaman disentuh, dan warna teks dari tema.
+ * Input teks pill: latar kartu, teks utama, placeholder abu.
+ * Fokus memakai warna tinta agar tetap terlihat tanpa border tebal.
  */
 
 type Props = Pick<
@@ -27,25 +33,22 @@ type Props = Pick<
 
 export function TextField({ invalid, accessibilityLabel, ...props }: Props) {
   const { colors } = useTheme();
+  const today = colors.today;
   const [focused, setFocused] = useState(false);
 
   return (
     <TextInput
       {...props}
       accessibilityLabel={accessibilityLabel}
-      placeholderTextColor={colors.text.muted}
+      placeholderTextColor={today.textMuted}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={[
         styles.input,
         {
-          backgroundColor: colors.surface,
-          borderColor: invalid
-            ? colors.overdue.text
-            : focused
-              ? colors.accent
-              : colors.border,
-          color: colors.text.primary,
+          backgroundColor: today.card,
+          borderColor: invalid ? colors.overdue.text : focused ? today.textPrimary : 'transparent',
+          color: today.textPrimary,
         },
       ]}
     />
@@ -54,12 +57,12 @@ export function TextField({ invalid, accessibilityLabel, ...props }: Props) {
 
 const styles = StyleSheet.create({
   input: {
-    ...typography.body,
-    fontFamily,
-    minHeight: geometry.touchTarget,
+    ...todayTypography.input,
+    fontFamily: todayFontFamily.medium,
+    minHeight: todaySpacing.inputHeight,
     borderWidth: geometry.borderWidth,
-    borderRadius: radius.small,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+    paddingHorizontal: todaySpacing.inputPaddingX,
+    paddingVertical: todaySpacing.cardInnerGap,
   },
 });

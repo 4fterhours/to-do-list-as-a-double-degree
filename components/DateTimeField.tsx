@@ -3,20 +3,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
+import {
+  geometry,
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { minutesToClock } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
 import { TextField } from './TextField';
 
 /**
- * Pemilih tanggal & waktu.
- *
- * - Android/iOS: `@react-native-community/datetimepicker` (dialog native).
- * - Web: paket itu tidak mendukung web (merender null), jadi dipakai input teks
- *   berformat tetap. Ini hanya jalur sekunder; target aplikasi adalah Android.
- *
- * Nilai selalu berupa `Date` lokal, sehingga penyimpanan ke SQLite memakai
- * `getTime()` (epoch milidetik) yang konsisten dengan skema.
+ * Pemilih tanggal & waktu native, dengan tampilan pill yang sama seperti
+ * TextField. Web memakai input teks format tetap.
  */
 
 type BaseProps = {
@@ -38,7 +38,6 @@ export function formatTimeInput(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** Mengurai 'DD/MM/YYYY' menjadi Date lokal; null bila tidak sah. */
 export function parseDateInput(text: string, base: Date): Date | null {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
   if (!match) return null;
@@ -48,7 +47,6 @@ export function parseDateInput(text: string, base: Date): Date | null {
   const year = Number(match[3]);
   const candidate = new Date(year, month - 1, day, base.getHours(), base.getMinutes(), 0, 0);
 
-  // Tolak tanggal yang "meluber" (mis. 31/02 menjadi 3 Maret).
   if (
     candidate.getDate() !== day ||
     candidate.getMonth() !== month - 1 ||
@@ -59,7 +57,6 @@ export function parseDateInput(text: string, base: Date): Date | null {
   return candidate;
 }
 
-/** Mengurai 'HH:mm' menjadi Date lokal (tanggal mengikuti `base`). */
 export function parseTimeInput(text: string, base: Date): Date | null {
   const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(text.trim());
   if (!match) return null;
@@ -81,14 +78,12 @@ function WebErrorText({ message }: { message: string }) {
 }
 
 function FieldShell({
-  children,
   invalid,
   accessibilityLabel,
   valueText,
   onPress,
   icon,
 }: {
-  children?: React.ReactNode;
   invalid?: boolean;
   accessibilityLabel: string;
   valueText: string;
@@ -96,6 +91,7 @@ function FieldShell({
   icon: keyof typeof Ionicons.glyphMap;
 }) {
   const { colors } = useTheme();
+  const today = colors.today;
 
   return (
     <Pressable
@@ -105,16 +101,17 @@ function FieldShell({
       style={({ pressed }) => [
         styles.shell,
         {
-          backgroundColor: pressed ? colors.surfaceSubtle : colors.surface,
-          borderColor: invalid ? colors.overdue.text : colors.border,
+          backgroundColor: today.card,
+          borderColor: invalid ? colors.overdue.text : 'transparent',
+          opacity: pressed ? 0.7 : 1,
         },
       ]}
     >
-      {children ?? <Text style={[styles.value, { color: colors.text.primary }]}>{valueText}</Text>}
+      <Text style={[styles.value, { color: today.textPrimary }]}>{valueText}</Text>
       <Ionicons
         name={icon}
         size={geometry.iconSmall}
-        color={invalid ? colors.overdue.text : colors.text.secondary}
+        color={invalid ? colors.overdue.text : today.textMuted}
       />
     </Pressable>
   );
@@ -242,21 +239,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: geometry.touchTarget,
+    minHeight: todaySpacing.inputHeight,
     borderWidth: geometry.borderWidth,
-    borderRadius: radius.small,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    gap: spacing.xs,
+    borderRadius: radius.pill,
+    paddingHorizontal: todaySpacing.inputPaddingX,
+    paddingVertical: todaySpacing.cardInnerGap,
+    gap: todaySpacing.cardInnerGap,
   },
   value: {
-    ...typography.body,
-    fontFamily,
+    ...todayTypography.input,
+    fontFamily: todayFontFamily.medium,
     flexShrink: 1,
   },
   webError: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
+    marginTop: todaySpacing.infoGap,
   },
 });

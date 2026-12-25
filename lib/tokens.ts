@@ -18,7 +18,7 @@ import { Platform, type TextStyle } from 'react-native';
 
 export const spacing = { none: 0, xxs: 4, xs: 8, sm: 12, md: 16, lg: 24, xl: 32, xxl: 40, xxxl: 48 } as const;
 
-export const radius = { small: 8, label: 6, card: 20, frame: 32, pill: 999 } as const;
+export const radius = { small: 8, label: 6, card: 20, frame: 32, pill: 999, large: 24 } as const;
 
 export const typography = {
   title: { fontSize: 32, lineHeight: 40, fontWeight: '700' },
@@ -57,6 +57,21 @@ export const colors = {
     overdue: { background: '#FBEAE6', text: '#AA3D31' },
     complete: { background: '#E9F0E8', text: '#35634F' },
     pending: { background: '#F1F2ED', text: '#657069' },
+    today: {
+      background: '#F1F0EF',
+      card: '#FFFFFF',
+      textPrimary: '#111111',
+      textMuted: '#77757A',
+      darkCard: '#252525',
+      darkCardText: '#FFFFFF',
+      darkCardMuted: '#C4C4C3',
+      accent: '#CBDC82',
+      accentText: '#111111',
+      buttonBackground: '#111111',
+      buttonIcon: '#FFFFFF',
+      skeleton: '#E4E2E0',
+      skeletonOnDark: '#3A3A3A',
+    },
   },
   dark: {
     background: '#171D1A', surface: '#202823', surfaceSubtle: '#252E28',
@@ -68,6 +83,21 @@ export const colors = {
     overdue: { background: '#412A26', text: '#F2ADA1' },
     complete: { background: '#293D30', text: '#A7C6AB' },
     pending: { background: '#252E28', text: '#B0BBAF' },
+    today: {
+      background: '#171615',
+      card: '#242321',
+      textPrimary: '#F2F0EC',
+      textMuted: '#A9A5A0',
+      darkCard: '#0C0C0B',
+      darkCardText: '#F7F5F1',
+      darkCardMuted: '#CBC8C3',
+      accent: '#CBDC82',
+      accentText: '#111111',
+      buttonBackground: '#F2F0EC',
+      buttonIcon: '#171615',
+      skeleton: '#2E2C29',
+      skeletonOnDark: '#1E1E1D',
+    },
   },
 } as const;
 
@@ -117,4 +147,76 @@ export const typographyExtras = {
     ...typography.caption,
     fontWeight: '600',
   },
+} as const;
+
+/* ------------------------------------------------------------------------- */
+/* Token tampilan Hari Ini (design/app.html)                                 */
+/* ------------------------------------------------------------------------- */
+
+export const todayFontFamily = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semiBold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+} as const;
+
+export const todayTypography = {
+  date: { fontSize: 14, lineHeight: 20 },
+  headline: { fontSize: 34, lineHeight: 41, letterSpacing: -0.85 },
+  cardLabel: { fontSize: 13, lineHeight: 17 },
+  cardCourse: { fontSize: 26, lineHeight: 32, letterSpacing: -0.52 },
+  cardMeta: { fontSize: 14, lineHeight: 20 },
+  sectionTitle: { fontSize: 20, lineHeight: 27, letterSpacing: -0.3 },
+  sectionLink: { fontSize: 14, lineHeight: 20 },
+  scheduleTime: { fontSize: 20, lineHeight: 26 },
+  scheduleCourse: { fontSize: 17, lineHeight: 23 },
+  scheduleRoom: { fontSize: 14, lineHeight: 19 },
+  taskTitle: { fontSize: 17, lineHeight: 23 },
+  taskCourse: { fontSize: 14, lineHeight: 19 },
+  deadlineChip: { fontSize: 13, lineHeight: 17 },
+  deadlineText: { fontSize: 14, lineHeight: 19 },
+  body: { fontSize: 14, lineHeight: 20 },
+  errorTitle: { fontSize: 16, lineHeight: 21 },
+  emptyTitle: { fontSize: 17, lineHeight: 23 },
+  pageTitle: { fontSize: 24, lineHeight: 29, letterSpacing: -0.45 },
+  fieldLabel: { fontSize: 14, lineHeight: 20 },
+  input: { fontSize: 15, lineHeight: 20 },
+  chip: { fontSize: 14, lineHeight: 20 },
+  pillButton: { fontSize: 14, lineHeight: 20 },
+  submitButton: { fontSize: 16, lineHeight: 22 },
+  caption: { fontSize: 13, lineHeight: 17 },
+} as const;
+
+export const todaySpacing = {
+  screenTop: 28,
+  screenX: 20,
+  screenBottom: 36,
+  sectionGap: 28,
+  headerGap: 8,
+  topBarGap: 8,
+  cardGap: 12,
+  cardPadding: 20,
+  cardInnerGap: 8,
+  infoGap: 6,
+  cardMetaGap: 12,
+  darkCardPadding: 24,
+  darkLabelGap: 12,
+  darkMetaGap: 20,
+  chipPaddingY: 6,
+  chipPaddingX: 14,
+  chipGap: 8,
+  chipHeight: 40,
+  chipPaddingHorizontal: 18,
+  scheduleColumn: 60,
+  scheduleGap: 20,
+  pillButtonHeight: 44,
+  pillButtonPaddingX: 20,
+  inputHeight: 52,
+  inputPaddingX: 20,
+  submitHeight: 54,
+  buttonGap: 12,
+  fieldGap: 10,
+  checkboxSize: 24,
+  rowGap: 14,
+  retryPaddingX: 20,
 } as const;

@@ -1,18 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Task } from '../db/types';
-import { fontFamily, geometry, spacing, typography } from '../lib/tokens';
-import { formatDeadlineDate, getDeadlineState, toSpokenDeadline } from '../lib/time';
+import { radius, todayFontFamily, todaySpacing, todayTypography } from '../lib/tokens';
+import { getDeadlineState, toSpokenDeadline } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
-import { StatusLabel } from './StatusLabel';
 
 /**
- * Baris tugas (brief 08): course caption, judul taskTitle, tanggal caption
- * dengan calendar-outline, badge status di kanan.
- *
- * Tanpa kartu, tanpa border, tanpa elevasi — hanya padding vertikal md
- * (brief 05 & 03). Judul panjang membungkus tanpa ellipsis.
+ * Kartu tugas Hari Ini: judul, mata kuliah, dan label deadline di kanan.
  */
 
 type Props = {
@@ -22,71 +16,69 @@ type Props = {
 
 export function TaskRow({ task, now }: Props) {
   const { colors } = useTheme();
+  const today = colors.today;
   const deadline = getDeadlineState(task.deadlineAt, now);
-
   const course = task.courseName ?? 'Tugas mandiri';
-  const date = formatDeadlineDate(task.deadlineAt, now);
+  const isChip = deadline.tone !== 'info';
 
   return (
     <View
-      style={styles.row}
+      style={[styles.card, { backgroundColor: today.card }]}
       accessible
       accessibilityLabel={`${task.title}, ${course}, ${toSpokenDeadline(task.deadlineAt, now)}, ${deadline.label}`}
     >
-      <View style={styles.metaRow}>
-        <Text style={[styles.course, { color: colors.text.secondary }]}>{course}</Text>
-        <View style={styles.badgeWrap}>
-          <StatusLabel tone={deadline.tone} label={deadline.label} />
+      <View style={styles.info}>
+        <Text style={[styles.title, { color: today.textPrimary }]}>{task.title}</Text>
+        <Text style={[styles.course, { color: today.textMuted }]}>{course}</Text>
+      </View>
+
+      {isChip ? (
+        <View style={[styles.chip, { backgroundColor: today.accent }]}>
+          <Text style={[styles.chipText, { color: today.accentText }]}>{deadline.label}</Text>
         </View>
-      </View>
-
-      <Text style={[styles.title, { color: colors.text.primary }]}>{task.title}</Text>
-
-      <View style={styles.dateRow}>
-        <Ionicons
-          name="calendar-outline"
-          size={geometry.iconSmall}
-          color={colors.text.secondary}
-        />
-        <Text style={[styles.date, { color: colors.text.secondary }]}>{date}</Text>
-      </View>
+      ) : (
+        <Text style={[styles.deadlineText, { color: today.textMuted }]}>{deadline.label}</Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    paddingVertical: spacing.md,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-start',
-    gap: spacing.xs,
-  },
-  course: {
-    ...typography.caption,
-    fontFamily,
-    flexShrink: 1,
-    flexGrow: 1,
-  },
-  badgeWrap: {
-    flexShrink: 0,
-  },
-  title: {
-    ...typography.taskTitle,
-    fontFamily,
-    marginTop: spacing.xxs,
-  },
-  dateRow: {
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: spacing.xs,
+    justifyContent: 'space-between',
+    gap: todaySpacing.cardGap,
+    borderRadius: radius.card,
+    padding: todaySpacing.cardPadding,
+    marginBottom: todaySpacing.cardGap,
   },
-  date: {
-    ...typography.caption,
-    fontFamily,
-    marginLeft: spacing.xxs,
-    flexShrink: 1,
+  info: {
+    flex: 1,
+    minWidth: 0,
+    gap: todaySpacing.infoGap,
+  },
+  title: {
+    ...todayTypography.taskTitle,
+    fontFamily: todayFontFamily.semiBold,
+  },
+  course: {
+    ...todayTypography.taskCourse,
+    fontFamily: todayFontFamily.regular,
+  },
+  chip: {
+    borderRadius: radius.pill,
+    paddingVertical: todaySpacing.chipPaddingY,
+    paddingHorizontal: todaySpacing.chipPaddingX,
+    flexShrink: 0,
+  },
+  chipText: {
+    ...todayTypography.deadlineChip,
+    fontFamily: todayFontFamily.semiBold,
+  },
+  deadlineText: {
+    ...todayTypography.deadlineText,
+    fontFamily: todayFontFamily.medium,
+    flexShrink: 0,
   },
 });

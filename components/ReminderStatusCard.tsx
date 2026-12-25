@@ -2,30 +2,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { useReminderStatus, type ReminderStatus } from '../hooks/useReminderStatus';
-import { fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
+import {
+  geometry,
+  radius,
+  todayFontFamily,
+  todaySpacing,
+  todayTypography,
+} from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 import { PrimaryButton, SecondaryButton } from './Buttons';
-
-/**
- * Keterangan status pengingat kelas di layar Jadwal.
- *
- * Tujuannya hanya satu: memberi tahu apakah pengingat aktif, dan menyediakan
- * satu aksi jelas untuk mengaktifkannya. Tidak ada dekorasi tambahan; warna
- * hanya penanda dan setiap status tetap punya teks (brief 07/09).
- *
- * Setiap keadaan punya pesan sendiri karena tindakan penggunanya berbeda:
- * web tidak didukung, build tanpa modul notifikasi, izin belum ada, izin
- * diblokir, dan penjadwalan gagal (yang boleh dicoba ulang).
- *
- * Izin TIDAK pernah diminta otomatis. Dialog izin baru muncul setelah pengguna
- * menekan "Aktifkan pengingat".
- */
 
 type Presentation = {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   caption: string;
-  /** Tombol yang ditampilkan, bila ada. */
   action?: 'enable' | 'settings' | 'retry';
 };
 
@@ -69,10 +59,6 @@ function present(status: ReminderStatus): Presentation {
         caption: 'Di web, jadwal bisa dilihat dan diubah, tetapi notifikasi tidak dijadwalkan.',
       };
     case 'unavailable':
-      // Platform didukung, tetapi build yang terpasang tidak memuat modul
-      // notifikasi. Ini BUKAN masalah izin: jangan menyuruh pengguna membuka
-      // Pengaturan, dan jangan menampilkan tombol coba lagi (tidak akan berubah
-      // tanpa build baru).
       return {
         icon: 'notifications-off-outline',
         title: 'Pengingat belum ada di versi aplikasi ini',
@@ -91,11 +77,12 @@ function present(status: ReminderStatus): Presentation {
 
 export function ReminderStatusCard() {
   const { colors } = useTheme();
+  const today = colors.today;
   const { status, busy, enable, refresh } = useReminderStatus();
   const presentation = present(status);
 
   const isWarning = status.kind === 'blocked' || status.kind === 'error';
-  const iconColor = isWarning ? colors.overdue.text : colors.text.secondary;
+  const iconColor = isWarning ? colors.overdue.text : today.textMuted;
 
   if (status.kind === 'active') {
     return (
@@ -106,10 +93,10 @@ export function ReminderStatusCard() {
       >
         <Ionicons name={presentation.icon} size={geometry.icon} color={iconColor} />
         <View style={styles.compactText}>
-          <Text style={[styles.title, { color: colors.text.primary }]}>
+          <Text style={[styles.title, { color: today.textPrimary }]}>
             {presentation.title}
           </Text>
-          <Text style={[styles.caption, { color: colors.text.secondary }]}>
+          <Text style={[styles.caption, { color: today.textMuted }]}>
             {presentation.caption}
           </Text>
         </View>
@@ -118,20 +105,13 @@ export function ReminderStatusCard() {
   }
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.border },
-      ]}
-    >
+    <View style={[styles.card, { backgroundColor: today.card }]}>
       <View style={styles.heading}>
         <Ionicons name={presentation.icon} size={geometry.icon} color={iconColor} />
-        <Text style={[styles.title, { color: colors.text.primary }]}>{presentation.title}</Text>
+        <Text style={[styles.title, { color: today.textPrimary }]}>{presentation.title}</Text>
       </View>
 
-      <Text style={[styles.caption, { color: colors.text.secondary }]}>
-        {presentation.caption}
-      </Text>
+      <Text style={[styles.caption, { color: today.textMuted }]}>{presentation.caption}</Text>
 
       {presentation.action === 'enable' ? (
         <View style={styles.action}>
@@ -167,38 +147,37 @@ export function ReminderStatusCard() {
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: geometry.borderWidth,
-    borderRadius: radius.small,
-    padding: spacing.md,
-    marginTop: spacing.md,
+    borderRadius: radius.card,
+    padding: todaySpacing.cardPadding,
+    marginTop: todaySpacing.sectionGap,
   },
   compact: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    marginTop: spacing.xs,
+    gap: todaySpacing.cardGap,
+    marginTop: todaySpacing.sectionGap,
   },
   compactText: {
     flex: 1,
+    gap: todaySpacing.infoGap,
   },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: todaySpacing.cardGap,
   },
   title: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.taskTitle,
+    fontFamily: todayFontFamily.semiBold,
     flexShrink: 1,
   },
   caption: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xxs,
+    ...todayTypography.body,
+    fontFamily: todayFontFamily.regular,
+    marginTop: todaySpacing.infoGap,
   },
   action: {
-    marginTop: spacing.sm,
+    marginTop: todaySpacing.cardGap,
     alignItems: 'flex-start',
   },
 });

@@ -7,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
   type ScrollViewInstance,
 } from 'react-native';
@@ -23,7 +22,7 @@ import {
 import type { Course } from '../db/types';
 import { useFocusQuery } from '../hooks/useFocusQuery';
 import { requestReminderSync } from '../lib/notificationSync';
-import { breakpoint, fontFamily, spacing, typography } from '../lib/tokens';
+import { todayFontFamily, todaySpacing, todayTypography } from '../lib/tokens';
 import { clockToMinutes } from '../lib/time';
 import {
   DEFAULT_REMINDER_MINUTES,
@@ -98,17 +97,15 @@ export function ScheduleFormScreen({ scheduleId }: Props) {
 /** Memuat daftar mata kuliah lebih dulu, lalu merender form tambah. */
 function NewScheduleForm() {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const today = colors.today;
   const { state, reload } = useFocusQuery(listCourses);
-
-  const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
 
   if (state.status === 'loading') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Tambah jadwal" />
-          <Text style={[styles.loadingText, { color: colors.text.secondary }]}>
+          <Text style={[styles.loadingText, { color: today.textMuted }]}>
             Memuat mata kuliah…
           </Text>
         </View>
@@ -118,13 +115,13 @@ function NewScheduleForm() {
 
   if (state.status === 'error') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Tambah jadwal" />
-          <Text style={[styles.errorText, { color: colors.text.primary }]}>
+          <Text style={[styles.errorText, { color: today.textPrimary }]}>
             Mata kuliah belum dapat dimuat
           </Text>
-          <Text style={[styles.loadingText, { color: colors.text.secondary }]}>
+          <Text style={[styles.loadingText, { color: today.textMuted }]}>
             {state.message}
           </Text>
           <ButtonRow>
@@ -141,7 +138,7 @@ function NewScheduleForm() {
 /** Memuat jadwal + daftar mata kuliah lebih dulu, lalu merender form edit. */
 function EditScheduleForm({ scheduleId }: { scheduleId: number }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const today = colors.today;
   const { state, reload } = useFocusQuery(async (db) => {
     const [schedule, courses] = await Promise.all([
       getScheduleById(db, scheduleId),
@@ -150,14 +147,12 @@ function EditScheduleForm({ scheduleId }: { scheduleId: number }) {
     return { schedule, courses };
   });
 
-  const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
-
   if (state.status === 'loading') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Ubah jadwal" />
-          <Text style={[styles.loadingText, { color: colors.text.secondary }]}>Memuat jadwal…</Text>
+          <Text style={[styles.loadingText, { color: today.textMuted }]}>Memuat jadwal…</Text>
         </View>
       </SafeAreaView>
     );
@@ -165,13 +160,13 @@ function EditScheduleForm({ scheduleId }: { scheduleId: number }) {
 
   if (state.status === 'error') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Ubah jadwal" />
-          <Text style={[styles.errorText, { color: colors.text.primary }]}>
+          <Text style={[styles.errorText, { color: today.textPrimary }]}>
             Jadwal belum dapat dimuat
           </Text>
-          <Text style={[styles.loadingText, { color: colors.text.secondary }]}>
+          <Text style={[styles.loadingText, { color: today.textMuted }]}>
             {state.message}
           </Text>
           <ButtonRow>
@@ -184,13 +179,13 @@ function EditScheduleForm({ scheduleId }: { scheduleId: number }) {
 
   if (!state.data.schedule) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Ubah jadwal" />
-          <Text style={[styles.errorText, { color: colors.text.primary }]}>
+          <Text style={[styles.errorText, { color: today.textPrimary }]}>
             Jadwal tidak ditemukan.
           </Text>
-          <Text style={[styles.loadingText, { color: colors.text.secondary }]}>
+          <Text style={[styles.loadingText, { color: today.textMuted }]}>
             Mungkin sudah dihapus. Kembali untuk melihat daftar terbaru.
           </Text>
         </View>
@@ -217,9 +212,9 @@ function ScheduleForm({
   courses: Course[];
 }) {
   const { colors } = useTheme();
+  const today = colors.today;
   const db = useSQLiteContext();
   const router = useRouter();
-  const { width } = useWindowDimensions();
 
   const fallbackTimes = defaultTimes();
 
@@ -259,8 +254,6 @@ function ScheduleForm({
   const recordFieldY = (key: keyof ScheduleFormErrors, y: number) => {
     setFieldY((current) => (current[key] === y ? current : { ...current, [key]: y }));
   };
-
-  const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
 
   const selectedCourse = courses.find((course) => course.id === selectedCourseId) ?? null;
   const effectiveIsNewCourse = isNewCourse || courses.length === 0;
@@ -305,7 +298,7 @@ function ScheduleForm({
       const y = firstKey ? fieldY[firstKey] : undefined;
       if (y !== undefined) {
         requestAnimationFrame(() => {
-          scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing.md), animated: true });
+          scrollRef.current?.scrollTo({ y: Math.max(0, y - todaySpacing.cardPadding), animated: true });
         });
       }
       return;
@@ -368,7 +361,7 @@ function ScheduleForm({
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      style={[styles.safeArea, { backgroundColor: today.background }]}
       edges={['top', 'bottom']}
     >
       <KeyboardAvoidingView
@@ -377,10 +370,7 @@ function ScheduleForm({
       >
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={{
-            paddingHorizontal: horizontalPadding,
-            paddingBottom: spacing.xxl,
-          }}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -389,6 +379,7 @@ function ScheduleForm({
             subtitle="Jadwal berlaku setiap minggu"
           />
 
+          <View style={styles.form}>
           <FormField
             label="Mata kuliah"
             hint={
@@ -433,7 +424,7 @@ function ScheduleForm({
               ) : null}
 
               {scheduleId !== null && courses.length > 0 ? (
-                <Text style={[styles.hint, { color: colors.text.muted }]}>
+                <Text style={[styles.hint, { color: today.textMuted }]}>
                   Memilih mata kuliah lain hanya memindahkan jadwal ini; tugas tetap pada mata
                   kuliah asalnya.
                 </Text>
@@ -546,10 +537,11 @@ function ScheduleForm({
           </ButtonRow>
 
           {scheduleId === null ? null : (
-            <Text style={[styles.hint, { color: colors.text.muted }]}>
+            <Text style={[styles.hint, { color: today.textMuted }]}>
               Menghapus jadwal tidak menghapus tugas yang terkait mata kuliah ini.
             </Text>
           )}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -573,26 +565,38 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  screenContent: {
+    paddingTop: todaySpacing.screenTop,
+    paddingHorizontal: todaySpacing.screenX,
+    paddingBottom: todaySpacing.screenBottom,
+    gap: todaySpacing.sectionGap,
+  },
+  content: {
+    paddingTop: todaySpacing.screenTop,
+    paddingHorizontal: todaySpacing.screenX,
+    paddingBottom: todaySpacing.screenBottom,
+  },
+  form: {
+    marginTop: todaySpacing.sectionGap,
+    gap: todaySpacing.sectionGap,
+  },
   newCourseField: {
-    marginTop: spacing.xs,
+    marginTop: todaySpacing.fieldGap,
   },
   loadingText: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xs,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
   },
   errorText: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.errorTitle,
+    fontFamily: todayFontFamily.semiBold,
   },
   submitError: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.md,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
   },
   hint: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.sm,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
   },
 });

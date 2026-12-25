@@ -7,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
   type ScrollViewInstance,
 } from 'react-native';
@@ -16,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { listCourses } from '../db/courses';
 import { createTask, deleteTask, getTaskById, updateTask } from '../db/tasks';
 import { useFocusQuery } from '../hooks/useFocusQuery';
-import { breakpoint, fontFamily, spacing, typography } from '../lib/tokens';
+import { todayFontFamily, todaySpacing, todayTypography } from '../lib/tokens';
 import {
   hasErrors,
   validateTaskForm,
@@ -50,20 +49,18 @@ export function TaskFormScreen({ taskId }: { taskId: number | null }) {
 
 function EditTaskForm({ taskId }: { taskId: number }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const today = colors.today;
   const { state, reload } = useFocusQuery(async (db) => {
     const [task, courses] = await Promise.all([getTaskById(db, taskId), listCourses(db)]);
     return { task, courses };
   });
 
-  const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
-
   if (state.status === 'loading') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Ubah tugas" />
-          <Text style={[styles.hint, { color: colors.text.secondary }]}>Memuat tugas…</Text>
+          <Text style={[styles.hint, { color: today.textMuted }]}>Memuat tugas…</Text>
         </View>
       </SafeAreaView>
     );
@@ -71,13 +68,13 @@ function EditTaskForm({ taskId }: { taskId: number }) {
 
   if (state.status === 'error') {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Ubah tugas" />
-          <Text style={[styles.errorText, { color: colors.text.primary }]}>
+          <Text style={[styles.errorText, { color: today.textPrimary }]}>
             Tugas belum dapat dimuat
           </Text>
-          <Text style={[styles.hint, { color: colors.text.secondary }]}>{state.message}</Text>
+          <Text style={[styles.hint, { color: today.textMuted }]}>{state.message}</Text>
           <ButtonRow>
             <PrimaryButton label="Coba lagi" onPress={reload} />
           </ButtonRow>
@@ -88,13 +85,13 @@ function EditTaskForm({ taskId }: { taskId: number }) {
 
   if (!state.data.task) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={{ paddingHorizontal: horizontalPadding }}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: today.background }]}>
+        <View style={styles.screenContent}>
           <ScreenHeader title="Ubah tugas" />
-          <Text style={[styles.errorText, { color: colors.text.primary }]}>
+          <Text style={[styles.errorText, { color: today.textPrimary }]}>
             Tugas tidak ditemukan.
           </Text>
-          <Text style={[styles.hint, { color: colors.text.secondary }]}>
+          <Text style={[styles.hint, { color: today.textMuted }]}>
             Mungkin sudah dihapus. Kembali untuk melihat daftar terbaru.
           </Text>
         </View>
@@ -121,9 +118,9 @@ function TaskForm({
   courses: { id: number; name: string }[] | null;
 }) {
   const { colors } = useTheme();
+  const today = colors.today;
   const db = useSQLiteContext();
   const router = useRouter();
-  const { width } = useWindowDimensions();
 
   // Untuk mode tambah, daftar mata kuliah diambil sendiri lewat hook.
   const coursesQuery = useFocusQuery(listCourses);
@@ -150,8 +147,6 @@ function TaskForm({
     setFieldY((current) => (current[key] === y ? current : { ...current, [key]: y }));
   };
 
-  const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
-
   const courseOptions: CourseOption[] = availableCourses.map((course) => ({
     value: String(course.id),
     label: course.name,
@@ -168,7 +163,7 @@ function TaskForm({
       const y = firstKey ? fieldY[firstKey] : undefined;
       if (y !== undefined) {
         requestAnimationFrame(() => {
-          scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing.md), animated: true });
+          scrollRef.current?.scrollTo({ y: Math.max(0, y - todaySpacing.cardPadding), animated: true });
         });
       }
       return;
@@ -213,7 +208,7 @@ function TaskForm({
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      style={[styles.safeArea, { backgroundColor: today.background }]}
       edges={['top', 'bottom']}
     >
       <KeyboardAvoidingView
@@ -222,10 +217,7 @@ function TaskForm({
       >
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={{
-            paddingHorizontal: horizontalPadding,
-            paddingBottom: spacing.xxl,
-          }}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -234,6 +226,7 @@ function TaskForm({
             subtitle="Deadline memakai waktu lokal perangkat"
           />
 
+          <View style={styles.form}>
           <FormField
             label="Judul tugas"
             error={errors.title}
@@ -338,6 +331,7 @@ function TaskForm({
               />
             )}
           </ButtonRow>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -367,18 +361,31 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  screenContent: {
+    paddingTop: todaySpacing.screenTop,
+    paddingHorizontal: todaySpacing.screenX,
+    paddingBottom: todaySpacing.screenBottom,
+    gap: todaySpacing.sectionGap,
+  },
+  content: {
+    paddingTop: todaySpacing.screenTop,
+    paddingHorizontal: todaySpacing.screenX,
+    paddingBottom: todaySpacing.screenBottom,
+  },
+  form: {
+    marginTop: todaySpacing.sectionGap,
+    gap: todaySpacing.sectionGap,
+  },
   hint: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xs,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
   },
   errorText: {
-    ...typography.bodyStrong,
-    fontFamily,
+    ...todayTypography.errorTitle,
+    fontFamily: todayFontFamily.semiBold,
   },
   submitError: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.md,
+    ...todayTypography.caption,
+    fontFamily: todayFontFamily.regular,
   },
 });

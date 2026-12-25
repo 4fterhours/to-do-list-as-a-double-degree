@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas Hari Ini</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F1F0EF;
+      --card: #FFFFFF;
+      --ink: #111111;
+      --grey: #77757A;
+      --dark-block: #252525;
+      --lime: #CBDC82;
+
+      --radius-lg: 24px;
+      --radius-sm: 20px;
+      --radius-full: 999px;
+
+      --pad-x: 20px;
+      --section-gap: 24px;
+      --card-gap: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #E4E3E1;
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .board {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 32px;
+      padding: 32px;
+    }
+
+    .screen {
+      width: 393px;
+      flex: 0 0 393px;
+      background-color: var(--bg);
+      padding: 28px var(--pad-x) 36px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--section-gap);
+    }
+
+    /* Screen 1: Header (Date + Add Button + Headline) */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .date {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--grey);
+      line-height: 1.4;
+    }
+
+    .add-btn {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border: none;
+      border-radius: var(--radius-full);
+      background-color: var(--ink);
+      color: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .headline {
+      font-size: 34px;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .headline-regular {
+      font-weight: 400;
+    }
+
+    .headline-bold {
+      font-weight: 700;
+    }
+
+    /* Screen 1: Ongoing Class Dark Block */
+    .ongoing-card {
+      background-color: var(--dark-block);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ongoing-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lime);
+      line-height: 1.3;
+    }
+
+    .ongoing-course {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--card);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .ongoing-meta {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--bg);
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shared Sections */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--card-gap);
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .section-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--grey);
+      text-decoration: none;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--card-gap);
+    }
+
+    /* Shared Schedule Cards */
+    .schedule-card {
+      background-color: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .schedule-time {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 60px;
+      line-height: 1.2;
+    }
+
+    .schedule-time-stack {
+      flex: 0 0 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .schedule-time-stack .schedule-time {
+      flex: 0 0 auto;
+    }
+
+    .schedule-time-end {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--grey);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .schedule-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .schedule-course {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .schedule-room {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--grey);
+      line-height: 1.3;
+    }
+
+    /* Shared Task Cards */
+    .task-card {
+      background-color: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .task-course {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--grey);
+      line-height: 1.3;
+    }
+
+    .deadline-chip {
+      background-color: var(--lime);
+      color: var(--ink);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .deadline-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--grey);
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    /* Sub-screen Header (Screens 2, 3, 4, 5) */
+    .sub-header {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sub-header-left {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border: none;
+      border-radius: var(--radius-full);
+      background-color: var(--card);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .pill-btn {
+      height: 44px;
+      padding: 0 20px;
+      border: none;
+      border-radius: var(--radius-full);
+      background-color: var(--ink);
+      color: var(--card);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Screen 2: Empty Day Note */
+    .empty-day {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--grey);
+      padding: 4px 0;
+    }
+
+    /* Screen 3: Task Checkbox Card */
+    .visually-hidden {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .task-check-label {
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .task-check-left {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .round-checkbox {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+    }
+
+    .task-check-input:checked + .task-check-label .round-checkbox {
+      background-color: var(--grey);
+      color: var(--card);
+    }
+
+    .task-check-input:checked + .task-check-label .task-title {
+      color: var(--grey);
+      text-decoration: line-through;
+    }
+
+    .task-check-input:checked + .task-check-label .deadline-chip {
+      background-color: var(--bg);
+      color: var(--grey);
+    }
+
+    .task-check-input:checked + .task-check-label .deadline-text {
+      color: var(--grey);
+    }
+
+    /* Screens 4 & 5: Forms */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--section-gap);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .field-row .field {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .pill-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 20px;
+      border: none;
+      border-radius: var(--radius-full);
+      background-color: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .pill-input::placeholder {
+      color: var(--grey);
+      font-weight: 400;
+    }
+
+    .pill-input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-full);
+      background-color: var(--card);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .chip-input:checked + .chip {
+      background-color: var(--ink);
+      color: var(--card);
+      font-weight: 600;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: var(--radius-full);
+      background-color: var(--ink);
+      color: var(--card);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+
+    <!-- SCREEN 1: HARI INI -->
+    <main class="screen" id="hari-ini">
+      <header class="header">
+        <div class="top-bar">
+          <p class="date">Jumat, 25 Desember</p>
+          <button class="add-btn" type="button" aria-label="Tambah">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 4V16M4 10H16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <h1 class="headline">
+          <span class="headline-regular">Kelas</span>
+          <span class="headline-bold">hari ini</span>
+        </h1>
+      </header>
+
+      <section class="ongoing-card" aria-label="Kelas sedang berlangsung">
+        <span class="ongoing-label">Sedang berlangsung</span>
+        <h2 class="ongoing-course">Hukum Dagang</h2>
+        <div class="ongoing-meta">
+          <span>08:00 - 09:40</span>
+          <span>R. 203</span>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Jadwal berikutnya">
+        <div class="section-header">
+          <h2 class="section-title">Berikutnya</h2>
+          <a class="section-link" href="#jadwal">Semua jadwal</a>
+        </div>
+        <div class="card-list">
+          <article class="schedule-card">
+            <span class="schedule-time">10:00</span>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Basis Data</h3>
+              <p class="schedule-room">Lab 1</p>
+            </div>
+          </article>
+          <article class="schedule-card">
+            <span class="schedule-time">13:00</span>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Hukum Perdata</h3>
+              <p class="schedule-room">R. 105</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Tugas">
+        <div class="section-header">
+          <h2 class="section-title">Tugas</h2>
+          <a class="section-link" href="#tugas">Semua tugas</a>
+        </div>
+        <div class="card-list">
+          <article class="task-card">
+            <div class="task-info">
+              <h3 class="task-title">Laporan 4</h3>
+              <p class="task-course">Hukum Dagang</p>
+            </div>
+            <span class="deadline-chip">Besok</span>
+          </article>
+          <article class="task-card">
+            <div class="task-info">
+              <h3 class="task-title">ERD perpustakaan</h3>
+              <p class="task-course">Basis Data</p>
+            </div>
+            <span class="deadline-text">5 hari</span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: JADWAL -->
+    <section class="screen" id="jadwal" aria-label="Jadwal">
+      <header class="sub-header">
+        <div class="sub-header-left">
+          <a class="back-btn" href="#hari-ini" aria-label="Kembali">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 4.5L7 10L12.5 15.5" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <h1 class="page-title">Jadwal</h1>
+        </div>
+        <a class="pill-btn" href="#tambah-jadwal">Tambah</a>
+      </header>
+
+      <div class="section">
+        <h2 class="section-title">Senin</h2>
+        <div class="card-list">
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">08:00</span>
+              <span class="schedule-time-end">09:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Basis Data</h3>
+              <p class="schedule-room">Lab 1</p>
+            </div>
+          </article>
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">13:00</span>
+              <span class="schedule-time-end">14:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Hukum Perdata</h3>
+              <p class="schedule-room">R. 105</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Selasa</h2>
+        <div class="card-list">
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">10:00</span>
+              <span class="schedule-time-end">11:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Hukum Dagang</h3>
+              <p class="schedule-room">R. 203</p>
+            </div>
+          </article>
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">14:00</span>
+              <span class="schedule-time-end">15:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Sistem Informasi</h3>
+              <p class="schedule-room">Lab 2</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Rabu</h2>
+        <div class="card-list">
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">08:00</span>
+              <span class="schedule-time-end">09:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Basis Data</h3>
+              <p class="schedule-room">Lab 1</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Kamis</h2>
+        <div class="card-list">
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">09:00</span>
+              <span class="schedule-time-end">10:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Hukum Perdata</h3>
+              <p class="schedule-room">R. 105</p>
+            </div>
+          </article>
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">13:00</span>
+              <span class="schedule-time-end">14:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Sistem Informasi</h3>
+              <p class="schedule-room">Lab 2</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Jumat</h2>
+        <div class="card-list">
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">08:00</span>
+              <span class="schedule-time-end">09:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Hukum Dagang</h3>
+              <p class="schedule-room">R. 203</p>
+            </div>
+          </article>
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">10:00</span>
+              <span class="schedule-time-end">11:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Basis Data</h3>
+              <p class="schedule-room">Lab 1</p>
+            </div>
+          </article>
+          <article class="schedule-card">
+            <div class="schedule-time-stack">
+              <span class="schedule-time">13:00</span>
+              <span class="schedule-time-end">14:40</span>
+            </div>
+            <div class="schedule-info">
+              <h3 class="schedule-course">Hukum Perdata</h3>
+              <p class="schedule-room">R. 105</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Sabtu</h2>
+        <p class="empty-day">Tidak ada kelas</p>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Minggu</h2>
+        <p class="empty-day">Tidak ada kelas</p>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: TUGAS -->
+    <section class="screen" id="tugas" aria-label="Tugas">
+      <header class="sub-header">
+        <div class="sub-header-left">
+          <a class="back-btn" href="#hari-ini" aria-label="Kembali">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 4.5L7 10L12.5 15.5" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <h1 class="page-title">Tugas</h1>
+        </div>
+        <a class="pill-btn" href="#tambah-tugas">Tambah</a>
+      </header>
+
+      <div class="section">
+        <h2 class="section-title">Belum selesai</h2>
+        <div class="card-list">
+          <article class="task-card">
+            <input class="visually-hidden task-check-input" type="checkbox" id="task-1">
+            <label class="task-check-label" for="task-1">
+              <span class="task-check-left">
+                <span class="round-checkbox" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                    <path d="M2.5 7.2L5.5 10.2L11.5 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="task-info">
+                  <span class="task-title">Laporan 4</span>
+                  <span class="task-course">Hukum Dagang</span>
+                </span>
+              </span>
+              <span class="deadline-chip">Besok</span>
+            </label>
+          </article>
+
+          <article class="task-card">
+            <input class="visually-hidden task-check-input" type="checkbox" id="task-2">
+            <label class="task-check-label" for="task-2">
+              <span class="task-check-left">
+                <span class="round-checkbox" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                    <path d="M2.5 7.2L5.5 10.2L11.5 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="task-info">
+                  <span class="task-title">ERD perpustakaan</span>
+                  <span class="task-course">Basis Data</span>
+                </span>
+              </span>
+              <span class="deadline-text">5 hari</span>
+            </label>
+          </article>
+
+          <article class="task-card">
+            <input class="visually-hidden task-check-input" type="checkbox" id="task-3">
+            <label class="task-check-label" for="task-3">
+              <span class="task-check-left">
+                <span class="round-checkbox" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                    <path d="M2.5 7.2L5.5 10.2L11.5 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="task-info">
+                  <span class="task-title">Analisis kontrak sewa</span>
+                  <span class="task-course">Hukum Perdata</span>
+                </span>
+              </span>
+              <span class="deadline-text">7 hari</span>
+            </label>
+          </article>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Selesai</h2>
+        <div class="card-list">
+          <article class="task-card">
+            <input class="visually-hidden task-check-input" type="checkbox" id="task-4" checked>
+            <label class="task-check-label" for="task-4">
+              <span class="task-check-left">
+                <span class="round-checkbox" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                    <path d="M2.5 7.2L5.5 10.2L11.5 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="task-info">
+                  <span class="task-title">Latihan SQL join</span>
+                  <span class="task-course">Basis Data</span>
+                </span>
+              </span>
+              <span class="deadline-text">20 Des</span>
+            </label>
+          </article>
+
+          <article class="task-card">
+            <input class="visually-hidden task-check-input" type="checkbox" id="task-5" checked>
+            <label class="task-check-label" for="task-5">
+              <span class="task-check-left">
+                <span class="round-checkbox" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                    <path d="M2.5 7.2L5.5 10.2L11.5 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="task-info">
+                  <span class="task-title">Ringkasan bab 2</span>
+                  <span class="task-course">Hukum Dagang</span>
+                </span>
+              </span>
+              <span class="deadline-text">18 Des</span>
+            </label>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: TAMBAH JADWAL -->
+    <section class="screen" id="tambah-jadwal" aria-label="Tambah jadwal">
+      <header class="sub-header">
+        <div class="sub-header-left">
+          <a class="back-btn" href="#jadwal" aria-label="Kembali">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 4.5L7 10L12.5 15.5" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <h1 class="page-title">Tambah jadwal</h1>
+        </div>
+      </header>
+
+      <form class="form" action="#jadwal">
+        <div class="field">
+          <label class="field-label" for="jadwal-matkul-baru">Mata kuliah</label>
+          <div class="chip-group" role="radiogroup" aria-label="Pilih mata kuliah">
+            <input class="visually-hidden chip-input" type="radio" name="jadwal_matkul" id="jm-1" value="Hukum Dagang" checked>
+            <label class="chip" for="jm-1">Hukum Dagang</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="jadwal_matkul" id="jm-2" value="Basis Data">
+            <label class="chip" for="jm-2">Basis Data</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="jadwal_matkul" id="jm-3" value="Hukum Perdata">
+            <label class="chip" for="jm-3">Hukum Perdata</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="jadwal_matkul" id="jm-4" value="Sistem Informasi">
+            <label class="chip" for="jm-4">Sistem Informasi</label>
+          </div>
+          <input class="pill-input" type="text" id="jadwal-matkul-baru" name="matkul_baru" placeholder="Atau tulis mata kuliah baru">
+        </div>
+
+        <div class="field">
+          <span class="field-label">Hari</span>
+          <div class="chip-group" role="radiogroup" aria-label="Pilih hari">
+            <input class="visually-hidden chip-input" type="radio" name="hari" id="hari-1" value="Senin">
+            <label class="chip" for="hari-1">Senin</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="hari" id="hari-2" value="Selasa">
+            <label class="chip" for="hari-2">Selasa</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="hari" id="hari-3" value="Rabu">
+            <label class="chip" for="hari-3">Rabu</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="hari" id="hari-4" value="Kamis">
+            <label class="chip" for="hari-4">Kamis</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="hari" id="hari-5" value="Jumat" checked>
+            <label class="chip" for="hari-5">Jumat</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="hari" id="hari-6" value="Sabtu">
+            <label class="chip" for="hari-6">Sabtu</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="hari" id="hari-7" value="Minggu">
+            <label class="chip" for="hari-7">Minggu</label>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="jam-mulai">Jam mulai</label>
+            <input class="pill-input" type="time" id="jam-mulai" name="jam_mulai" value="08:00">
+          </div>
+          <div class="field">
+            <label class="field-label" for="jam-selesai">Jam selesai</label>
+            <input class="pill-input" type="time" id="jam-selesai" name="jam_selesai" value="09:40">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="ruang-kelas">Ruang kelas</label>
+          <input class="pill-input" type="text" id="ruang-kelas" name="ruang_kelas" placeholder="Contoh: R. 203" value="R. 203">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="menit-pengingat">Menit pengingat</label>
+          <input class="pill-input" type="number" id="menit-pengingat" name="menit_pengingat" placeholder="15" value="15" min="0">
+        </div>
+
+        <button class="submit-btn" type="submit">Simpan</button>
+      </form>
+    </section>
+
+    <!-- SCREEN 5: TAMBAH TUGAS -->
+    <section class="screen" id="tambah-tugas" aria-label="Tambah tugas">
+      <header class="sub-header">
+        <div class="sub-header-left">
+          <a class="back-btn" href="#tugas" aria-label="Kembali">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 4.5L7 10L12.5 15.5" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <h1 class="page-title">Tambah tugas</h1>
+        </div>
+      </header>
+
+      <form class="form" action="#tugas">
+        <div class="field">
+          <label class="field-label" for="judul-tugas">Judul tugas</label>
+          <input class="pill-input" type="text" id="judul-tugas" name="judul_tugas" placeholder="Contoh: Laporan 4" value="Laporan 4">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="tanggal-deadline">Tanggal deadline</label>
+          <input class="pill-input" type="date" id="tanggal-deadline" name="tanggal_deadline" value="2026-12-26">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="jam-deadline">Jam deadline</label>
+          <input class="pill-input" type="time" id="jam-deadline" name="jam_deadline" value="23:59">
+        </div>
+
+        <div class="field">
+          <span class="field-label">Mata kuliah</span>
+          <div class="chip-group" role="radiogroup" aria-label="Pilih mata kuliah">
+            <input class="visually-hidden chip-input" type="radio" name="tugas_matkul" id="tm-1" value="Hukum Dagang" checked>
+            <label class="chip" for="tm-1">Hukum Dagang</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="tugas_matkul" id="tm-2" value="Basis Data">
+            <label class="chip" for="tm-2">Basis Data</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="tugas_matkul" id="tm-3" value="Hukum Perdata">
+            <label class="chip" for="tm-3">Hukum Perdata</label>
+
+            <input class="visually-hidden chip-input" type="radio" name="tugas_matkul" id="tm-4" value="Sistem Informasi">
+            <label class="chip" for="tm-4">Sistem Informasi</label>
+          </div>
+        </div>
+
+        <button class="submit-btn" type="submit">Simpan</button>
+      </form>
+    </section>
+
+  </div>
+</body>
+</html>
