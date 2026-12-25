@@ -219,12 +219,10 @@ const styles = StyleSheet.create({
   emptyText: {
     ...todayTypography.body,
     fontFamily: todayFontFamily.regular,
-    marginTop: todaySpacing.sectionGap,
   },
   errorBox: {
     borderRadius: radius.card,
     padding: todaySpacing.cardPadding,
-    marginTop: todaySpacing.sectionGap,
     gap: todaySpacing.cardGap,
   },
   errorTitle: {

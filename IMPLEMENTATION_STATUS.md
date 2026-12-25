@@ -5,10 +5,10 @@ Semua status di bawah berasal dari pemeriksaan file dan perintah yang dijalankan
 
 | | |
 |---|---|
-| Terakhir diperbarui | **2026-12-25** (Redesign UI/UX — Tenang Editorial) |
-| Tahap saat ini | **Redesign UI/UX selesai di kode dan lolos pemeriksaan statis**; verifikasi visual/perangkat belum dilakukan. |
-| Kode terakhir diverifikasi | `npm test` **191/191** (41 suite) · `npx tsc --noEmit` 0 · `npx expo lint` 0 · `npx expo export --platform android` 0 |
-| Pengujian di perangkat | CRUD: dilaporkan lulus oleh pengguna di emulator Android 10 (**tidak diverifikasi dari workspace ini**). Notifikasi: **BELUM DIUJI** — perlu dev build baru yang memuat `expo-notifications`. Redesign UI: **BELUM DIVERIFIKASI VISUAL** di perangkat. |
+| Terakhir diperbarui | **2026-12-26** (UI Polish & Visual Bug Fixing) |
+| Tahap saat ini | **UI Polish & Visual Bug Fixing selesai di kode dan lolos pemeriksaan statis**; verifikasi visual/perangkat belum dilakukan. |
+| Kode terakhir diverifikasi | `npm test` **191/191** (41 suite) · `npx tsc --noEmit` 0 · `npx expo lint` 0 error 0 warning · `npx expo export --platform android` 0 (`entry-b8f8cf75b720103d4d424343ea4ed17b.hbc`) |
+| Pengujian di perangkat | CRUD: dilaporkan lulus oleh pengguna di emulator Android 10 (**tidak diverifikasi dari workspace ini**). Notifikasi: **BELUM DIUJI** — perlu dev build baru yang memuat `expo-notifications`. Redesign UI + UI polish: **BELUM DIVERIFIKASI VISUAL** di perangkat. |
 
 Legenda status:
 
@@ -40,7 +40,8 @@ Legenda status:
 - **Fase 2 (2026-11-01)** menambahkan **test suite permanen di repository** (`tests/`, `npm test`): 170 test, 36 suite, tanpa dependency baru. Harness sementara di `/tmp` tidak lagi menjadi sumber bukti (K7 ditutup).
 - **Fase 2A (2026-11-01)** menutup temuan F2-1 (izin gagal dibaca tidak lagi dilaporkan sebagai penolakan izin), mengaudit kegagalan notification channel Android beserta test keputusannya, menaikkan syarat Node menjadi `>= 22.18.0`, dan menghapus flag `--experimental-sqlite` yang tidak lagi diperlukan. Jumlah test menjadi **191**. Rinciannya di §7.5 dan §7.6.
 - **Fase 3 (2026-11-01)** menyamakan seluruh dokumentasi dengan kode aktual (README, PRD, ANDROID_TESTING, AGENTS, DESIGN_BRIEF) dan mengaudit konfigurasi EAS. **Tidak ada perubahan kode aplikasi, skema, token desain, atau dependency.** Rincian temuan ada di §7.7, status EAS di §9.
-- Perubahan Fase 1, Fase 2, Fase 2A, dan Fase 3 **belum di-commit** (menunggu review).
+- **UI Polish & Visual Bug Fixing (2026-12-26)** memperbaiki jarak kartu pengingat di Jadwal, target sentuh checkbox dan field inline, aksesibilitas `SelectRow`, keyboard/footer bottom sheet, serta input tanggal/jam web. Rincian dan hasil pemeriksaan ada di §7.10.
+- Seluruh perubahan Fase 1–3, redesign UI, dan form baris sudah di-commit (`394fd77` … `a6786f5`). Perubahan **UI Polish 2026-12-26** belum di-commit (menunggu review).
 
 ### 1.1 Status implementasi ≠ status pengujian
 
@@ -61,28 +62,29 @@ Artinya: CRUD **sudah ada di kode**, tetapi **belum terverifikasi pada APK/peran
 
 | Item | Nilai |
 |---|---|
-| Branch kerja | `arena/172d2bcb-to-do-list-as-a-double-degree` |
-| HEAD | `de16009` — *feat: notifikasi lokal pengingat kelas dengan expo-notifications* (sama dengan remote) |
-| Commit sebelumnya | `394fd77`, `5f8d788`, `1b6d5ca` |
+| Branch kerja | `main` |
+| HEAD | `a6786f5` — *Form jadwal dan tugas gaya baris dengan bottom sheet* |
+| Commit sebelumnya | `5024d43`, `b94dc65`, `edd64ee`, `f59d2b8` |
 | Remote | `https://github.com/4fterhours/to-do-list-as-a-double-degree.git` |
-| Working tree | **Kotor, belum di-commit** — 14 berkas berubah + `tests/` (21 berkas) sebagai folder baru |
+| Working tree | **Kotor, belum di-commit** — 9 berkas komponen + `IMPLEMENTATION_STATUS.md` berubah; 15 screenshot `android-qa-*.png` untracked (build UI lama) |
 | Node minimum untuk test | 22.18.0 (terpasang 22.22.3 · npm 10.9.8) |
 | Runtime aplikasi | Expo 58.0.19 · React Native 0.88.0 · TypeScript 6.0.3 · SQLite 3.51.3 (uji) |
 
 ### 2.1 Perubahan yang belum di-commit
 
-Garis besar (rincian per berkas ada di git, bukan di dokumen ini):
+Tahap **UI Polish & Visual Bug Fixing (2026-12-26)**; seluruh commit sebelumnya (`394fd77` … `a6786f5`) sudah di-commit.
 
-| Kelompok | Berkas | Asal |
+| Kelompok | Berkas | Isi |
 |---|---|---|
-| **Kode — perbaikan Fase 1** | `db/schedules.ts` (D3), `components/SchedulesScreen.tsx` (D3), `lib/notifications.ts` (D6), `lib/classReminders.ts` (D6 + F2-1), `lib/notificationSync.ts` (D5 + F2-1), `hooks/useReminderStatus.ts` (D5/D6 + F2-1), `components/ReminderStatusCard.tsx` (D5/D6), `src/app/_layout.tsx` (D5), `components/ScheduleFormScreen.tsx` (D5) | Fase 1, disempurnakan Fase 2A |
-| **Test — Fase 2 & 2A** | `tests/` (21 berkas: 15 berkas test + 6 berkas support) | Fase 2 (13 berkas) + Fase 2A (2 berkas) |
-| **Konfigurasi** | `package.json` (script `test`, `test:db`, `test:lib`, `test:sync`; tanpa `--experimental-sqlite` sejak Fase 2A) | Fase 2 + Fase 2A |
-| **Dokumentasi** | `README.md`, `AGENTS.md`, `ANDROID_TESTING.md`, `IMPLEMENTATION_STATUS.md` | Fase 1–3 |
+| Bottom sheet & form jadwal | `components/SelectSheet.tsx`, `components/ScheduleFormScreen.tsx` | keyboard avoidance, opsi dapat menggulir, footer berisi input mata kuliah baru + tombol Selesai, tutup sheet menutup keyboard |
+| Baris form & field | `components/FormCard.tsx`, `components/TextField.tsx`, `components/DateTimeField.tsx` | `SelectRow` tetap bisa ditekan tanpa menelan pesan error/hint; target sentuh field inline 56dp; draft input tanggal/jam web; dukungan `onBlur` |
+| Layar daftar | `components/ReminderStatusCard.tsx`, `components/SchedulesScreen.tsx`, `components/TasksScreen.tsx` | jarak 28dp setelah kartu pengingat; target sentuh checkbox 48dp; rapikan format |
+| Lint | `components/ConfirmDialog.tsx` | hapus import `geometry` yang tidak dipakai |
+| Dokumentasi | `IMPLEMENTATION_STATUS.md` | laporan tahap ini |
+| Artefak QA (untracked) | `android-qa-*.png` (15 berkas) | screenshot build UI lama; bukan bukti visual untuk UI sekarang |
 
-**Tidak berubah sejak `de16009`:** skema & migrasi (`db/schema.ts`, `db/database.ts`), seed, seluruh CRUD
-(`db/schedules.ts` hanya berubah pada klausa `ORDER BY`), `lib/tokens.ts`, `app.json`, `eas.json`,
-`package-lock.json`, route, dan seluruh alur CRUD. Fase 3 sendiri **tidak mengubah satu baris kode aplikasi**.
+**Tidak berubah:** skema SQLite/migrasi/seed, CRUD (`db/`), logika waktu/validasi/notifikasi (`lib/`),
+routing (`src/app/`), token (`lib/tokens.ts`), dependency (`package.json`), `app.json`, dan `eas.json`.
 
 > **Catatan workspace.** `.git` di sandbox ini dapat kembali ke `1b6d5ca` di antara sesi (clone ulang).
 > Prosedur pemulihan yang dipakai dan aman — **setelah** memverifikasi setiap berkas di disk identik dengan
@@ -233,6 +235,10 @@ Pemeriksaan terkini (dijalankan ulang dari repository, bukan dari `/tmp`):
 | 16 | Lint | `npx expo lint` | **exit 0**, 0 error 0 warning | 2026-11-01 Fase 3 |
 | 17 | Bundling Android | `npx expo export --platform android` | **exit 0** — `entry-1a208f2f7f46580cd649527fc6a958dd.hbc` (3,3 MB) | 2026-11-01 Fase 3 |
 | 18 | Kepatuhan token | grep hex/`fontSize`/`fontWeight`/`borderRadius` literal di `components/`, `src/`, `hooks/` | **0 temuan** | 2026-11-01 Fase 3 |
+| 19 | Test suite permanen | `npm test` | **191/191 lulus**, 41 suite, exit 0 | 2026-12-26 UI Polish, Windows |
+| 20 | TypeScript | `npx tsc --noEmit` | **exit 0**, tanpa keluaran | 2026-12-26 UI Polish |
+| 21 | Lint | `npx expo lint` | **exit 0**, 0 error 0 warning | 2026-12-26 UI Polish |
+| 22 | Bundling Android | `npx expo export --platform android` | **exit 0** — `entry-b8f8cf75b720103d4d424343ea4ed17b.hbc` (3,3 MB) | 2026-12-26 UI Polish |
 
 > Hash bundel Android **berbeda** dari Fase 1 (`entry-1103c4d9…` → `entry-1a208f2f…`). Itu wajar: Fase 2A
 > mengubah kode produksi (`lib/classReminders.ts`, `lib/notificationSync.ts`, `lib/notifications.ts`,
@@ -355,6 +361,7 @@ perangkat/emulator. Urutan penutupannya mengikuti `ANDROID_TESTING.md` §5.
 | 14 | **Build tanpa modul notifikasi (D6)** | Jalur `module-unavailable` teruji di Node dengan modul dipalsukan; build nyata tanpa modul belum pernah dicoba | §5M |
 | 15 | Uji lapisan UI (komponen `.tsx`, hook) | Belum ada; butuh renderer React Native (dependency baru di luar batasan Fase 2). Test suite menutup lapisan data & logika saja | — |
 | 16 | Skenario APK lengkap (CRUD, duplikat, picker, relasi mata kuliah, persistensi) | Pengguna melaporkan CRUD lulus di emulator Android 10; hasil itu **tidak dapat diverifikasi dari workspace ini** | §5A–§5H |
+| 17 | UI polish 2026-12-26 (keyboard bottom sheet, footer input, target sentuh, jarak, aksesibilitas, draft web) | Hanya lolos `tsc`/lint/bundling; belum ada bukti visual/perangkat atau uji komponen UI | §5G |
 
 ---
 
@@ -527,6 +534,38 @@ Pemeriksaan: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
 **Lanjutan 2026-12-25 (3):** Form Jadwal dan Form Tugas memakai kartu baris (label kiri, nilai kanan, pemisah tipis, tinggi minimal 56). Mata kuliah/Hari/Menit pengingat memakai bottom sheet `Modal` dengan centang; Form Jadwal punya "+ Mata kuliah baru" di sheet; tanggal/jam tetap memakai picker yang ada; menit pengingat menampilkan preset 5/10/15/30/60 plus nilai tersimpan di luar itu. Validasi, default, format data, database, routing, dan dependency tidak berubah (validasi menolak pengingat kosong, jadi tidak ada opsi "Tidak ada").
 Pemeriksaan: `npm test` **191/191 lulus**; `npx tsc --noEmit` **exit 0**.
 
+### 7.10 UI Polish & Visual Bug Fixing (2026-12-26)
+
+**Ruang lingkup:** audit seluruh layar dan komponen UI yang sudah ada, lalu perbaikan bug layout,
+keyboard, target sentuh, aksesibilitas, dan interaksi dengan perubahan minimal.
+**Tidak berubah:** skema SQLite, migrasi/seed, CRUD, notifikasi, routing, token desain, dependency,
+dan fitur produk. Tidak ada commit/push.
+
+| Perbaikan | Bukti di kode |
+|---|---|
+| Bottom sheet: keyboard avoidance (`padding` iOS / `height` Android), daftar opsi dapat menyusut dan menggulir, footer di luar area gulir, tutup sheet menutup keyboard | `components/SelectSheet.tsx` |
+| Input "Nama mata kuliah baru" + tombol **Selesai** menjadi footer sheet yang tetap terlihat saat keyboard terbuka | `components/ScheduleFormScreen.tsx`, `components/SelectSheet.tsx` |
+| `SelectRow` tetap membuka sheet lewat `FormRow` yang bisa ditekan; pesan error/hint tidak lagi tertelan `accessibilityLabel` pembungkus; sheet memakai `accessibilityViewIsModal` | `components/FormCard.tsx`, `components/SelectSheet.tsx` |
+| Jarak setelah `ReminderStatusCard` konsisten 28dp sebelum kartu jadwal/error/kosong; margin ganda dihapus | `components/ReminderStatusCard.tsx`, `components/SchedulesScreen.tsx` |
+| Checkbox tugas tetap 24dp secara visual tetapi area sentuh menjadi 48dp (`hitSlop` 12) | `components/TasksScreen.tsx` |
+| Field inline (`TextField`, `DateField`, `TimeField`) mengisi lebar baris dan tinggi minimal 56dp; teks Android rata tengah vertikal | `components/TextField.tsx`, `components/DateTimeField.tsx` |
+| Input tanggal/jam web memakai draft lokal sehingga bisa diketik bertahap; nilai tidak valid dikembalikan ke nilai tersimpan saat blur | `components/DateTimeField.tsx`, `components/TextField.tsx` |
+| Import `geometry` yang tidak terpakai dihapus | `components/ConfirmDialog.tsx` |
+
+**Pemeriksaan yang dijalankan (2026-12-26, Windows):**
+
+| # | Pemeriksaan | Perintah | Hasil |
+|---|---|---|---|
+| 1 | Test suite permanen | `npm test` | **191/191 lulus**, 41 suite, exit 0 |
+| 2 | TypeScript | `npx tsc --noEmit` | **exit 0**, tanpa keluaran |
+| 3 | Lint | `npx expo lint` | **exit 0**, 0 error 0 warning |
+| 4 | Bundling Android | `npx expo export --platform android` | **exit 0** — `entry-b8f8cf75b720103d4d424343ea4ed17b.hbc` (3,3 MB) |
+
+**Belum diverifikasi:** tampilan dan keyboard di perangkat/emulator (bottom sheet, footer input,
+safe area, font besar, TalkBack), input tanggal/jam web di browser nyata, dan uji komponen UI otomatis.
+Screenshot `android-qa-*.png` yang ada berasal dari build UI lama dan tidak dipakai sebagai bukti visual.
+Tidak ada APK yang dibangun pada tahap ini.
+
 ---
 
 ## 9. Status konfigurasi EAS (audit Fase 3)
@@ -615,7 +654,7 @@ Urutan yang disarankan — jangan melompati butir 1–2 karena semuanya bergantu
 | 9 | Putuskan nasib risiko terbuka: K1/FR-B7 (ganti nama mata kuliah), K8 (picker iOS), K10 (notifikasi deadline), F2-2 (uji UI) | — | **Terbuka** |
 | 10 | Uji migrasi pada **salinan** database dari perangkat yang sudah memakai versi lama (menutup §6 no. 9) | #3 | **Belum** |
 | 11 | Tinjau ikon/splash final dan nomor versi sebelum RC berikutnya | — | **Belum** |
-| 12 | Commit + push seluruh perubahan (Fase 1–3) — **hanya setelah Anda setujui** | persetujuan Anda | **Ditahan** |
+| 12 | Commit + push perubahan UI Polish 2026-12-26 yang belum di-commit — **hanya setelah Anda setujui** | persetujuan Anda | **Ditahan** |
 
 Yang **bukan** bagian dari RC ini: publikasi Play Store, `eas submit` ke produksi, build iOS, layar kelola
 mata kuliah (FR-B7), dan notifikasi deadline tugas (K10).

@@ -1,7 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { type ReactNode, useState } from 'react';
 import {
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -38,7 +41,7 @@ type SelectRowProps = {
   options: readonly SheetOption[];
   onSelect: (value: string | null) => void;
   sheetTitle: string;
-  footer?: ReactNode;
+  footer?: ReactNode | ((close: () => void) => ReactNode);
 };
 
 /** Baris pilihan: nilai + panah, membuka bottom sheet yang terpilih bercentang. */
@@ -59,16 +62,23 @@ export function SelectRow({
   const today = colors.today;
   const [open, setOpen] = useState(false);
   const hasValue = value.length > 0;
+  const closeSheet = () => {
+    Keyboard.dismiss();
+    setOpen(false);
+  };
+  const footerContent = typeof footer === 'function' ? footer(closeSheet) : footer;
 
   return (
     <>
-      <FormRow label={label} error={error} hint={hint} onLayout={onLayout}>
-        <Pressable
-          onPress={() => setOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={`${label}: ${hasValue ? value : placeholder}`}
-          style={({ pressed }) => [styles.trigger, { opacity: pressed ? 0.7 : 1 }]}
-        >
+      <FormRow
+        label={label}
+        error={error}
+        hint={hint}
+        onLayout={onLayout}
+        onPress={() => setOpen(true)}
+        accessibilityLabel={`${label}: ${hasValue ? value : placeholder}`}
+      >
+        <View style={styles.trigger}>
           <Text
             numberOfLines={1}
             style={[styles.triggerText, { color: hasValue ? today.textPrimary : today.textMuted }]}
@@ -76,11 +86,15 @@ export function SelectRow({
             {hasValue ? value : placeholder}
           </Text>
           <Ionicons name="chevron-down" size={geometry.iconSmall} color={today.textMuted} />
-        </Pressable>
+        </View>
       </FormRow>
 
-      <BottomSheet visible={open} title={sheetTitle} onClose={() => setOpen(false)}>
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <BottomSheet visible={open} title={sheetTitle} onClose={closeSheet}>
+        <ScrollView
+          style={styles.optionsScroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           {options.map((option) => (
             <SheetOptionRow
               key={option.value ?? 'none'}
@@ -88,12 +102,12 @@ export function SelectRow({
               selected={option.value === selected}
               onPress={() => {
                 onSelect(option.value);
-                setOpen(false);
+                closeSheet();
               }}
             />
           ))}
-          {footer}
         </ScrollView>
+        {footerContent}
       </BottomSheet>
     </>
   );
@@ -152,7 +166,10 @@ function BottomSheet({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.modalRoot}>
+      <KeyboardAvoidingView
+        style={styles.modalRoot}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <Pressable
           style={styles.backdrop}
           onPress={onClose}
@@ -160,6 +177,7 @@ function BottomSheet({
           accessibilityLabel="Tutup pilihan"
         />
         <View
+          accessibilityViewIsModal
           style={[
             styles.sheet,
             {
@@ -182,7 +200,7 @@ function BottomSheet({
           </View>
           {children}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -199,6 +217,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     backgroundColor: overlay.scrim,
+  },
+  optionsScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
   },
   sheet: {
     maxHeight: '80%',

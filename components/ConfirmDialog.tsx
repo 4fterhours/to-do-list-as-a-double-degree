@@ -1,7 +1,6 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
-  geometry,
   overlay,
   radius,
   todayFontFamily,

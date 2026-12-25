@@ -1,5 +1,5 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   geometry,
@@ -35,20 +35,44 @@ type RowProps = {
   error?: string;
   hint?: string;
   onLayout?: (event: LayoutChangeEvent) => void;
+  onPress?: () => void;
+  accessibilityLabel?: string;
   children: ReactNode;
 };
 
 /** Satu baris form: label di kiri, nilai di kanan, pesan di bawah baris. */
-export function FormRow({ label, error, hint, onLayout, children }: RowProps) {
+export function FormRow({
+  label,
+  error,
+  hint,
+  onLayout,
+  onPress,
+  accessibilityLabel,
+  children,
+}: RowProps) {
   const { colors } = useTheme();
   const today = colors.today;
+  const content = (
+    <>
+      <Text style={[styles.label, { color: today.textPrimary }]}>{label}</Text>
+      <View style={styles.value}>{children}</View>
+    </>
+  );
 
   return (
     <View onLayout={onLayout}>
-      <View style={styles.row}>
-        <Text style={[styles.label, { color: today.textPrimary }]}>{label}</Text>
-        <View style={styles.value}>{children}</View>
-      </View>
+      {onPress ? (
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel ?? label}
+          style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+        >
+          {content}
+        </Pressable>
+      ) : (
+        <View style={styles.row}>{content}</View>
+      )}
       {error ? (
         <Text
           style={[styles.message, { color: colors.overdue.text }]}

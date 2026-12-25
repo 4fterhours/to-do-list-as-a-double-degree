@@ -178,6 +178,7 @@ function TaskManageRow({
           accessibilityLabel={
             task.isCompleted ? `Buka kembali ${task.title}` : `Tandai selesai ${task.title}`
           }
+          hitSlop={todaySpacing.cardGap}
           style={({ pressed }) => [
             styles.checkbox,
             {
@@ -295,7 +296,8 @@ const styles = StyleSheet.create({
   },
   row: {
     marginBottom: todaySpacing.cardGap,
-  },  card: {
+  },
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: todaySpacing.rowGap,

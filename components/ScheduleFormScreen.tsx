@@ -395,7 +395,7 @@ function ScheduleForm({
                     setSelectedCourseId(Number(value));
                   }
                 }}
-                footer={
+                footer={(closeSheet) => (
                   <View>
                     <SheetOptionRow
                       label="+ Mata kuliah baru"
@@ -416,10 +416,11 @@ function ScheduleForm({
                           autoCapitalize="words"
                           accessibilityLabel="Nama mata kuliah baru"
                         />
+                        <PrimaryButton label="Selesai" onPress={closeSheet} />
                       </View>
                     ) : null}
                   </View>
-                }
+                )}
               />
 
               <SelectRow
@@ -575,6 +576,7 @@ const styles = StyleSheet.create({
   newCourseField: {
     marginTop: todaySpacing.fieldGap,
     marginBottom: todaySpacing.sheetPadding,
+    gap: todaySpacing.fieldGap,
   },
   loadingText: {
     ...todayTypography.caption,

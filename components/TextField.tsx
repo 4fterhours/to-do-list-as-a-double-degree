@@ -26,13 +26,14 @@ type Props = Pick<
   | 'returnKeyType'
   | 'onSubmitEditing'
   | 'autoFocus'
+  | 'onBlur'
 > & {
   invalid?: boolean;
   accessibilityLabel: string;
   inline?: boolean;
 };
 
-export function TextField({ invalid, accessibilityLabel, inline = false, ...props }: Props) {
+export function TextField({ invalid, accessibilityLabel, inline = false, onBlur, ...props }: Props) {
   const { colors } = useTheme();
   const today = colors.today;
   const [focused, setFocused] = useState(false);
@@ -43,7 +44,10 @@ export function TextField({ invalid, accessibilityLabel, inline = false, ...prop
       accessibilityLabel={accessibilityLabel}
       placeholderTextColor={today.textMuted}
       onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
       style={[
         inline ? styles.inlineInput : styles.input,
         inline
@@ -75,9 +79,11 @@ const styles = StyleSheet.create({
   inlineInput: {
     ...todayTypography.input,
     fontFamily: todayFontFamily.medium,
-    flex: 1,
+    alignSelf: 'stretch',
+    minHeight: todaySpacing.formRowMinHeight,
     minWidth: 0,
     textAlign: 'right',
+    textAlignVertical: 'center',
     paddingHorizontal: 0,
     paddingVertical: 0,
   },

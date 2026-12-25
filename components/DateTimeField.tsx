@@ -131,13 +131,15 @@ function FieldShell({
 export function DateField({ value, onChange, invalid, accessibilityLabel, inline = false }: BaseProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState(() => formatDateInput(value));
 
   if (Platform.OS === 'web') {
     return (
       <View>
         <TextField
-          value={formatDateInput(value)}
+          value={draft}
           onChangeText={(text) => {
+            setDraft(text);
             const parsed = parseDateInput(text, value);
             if (parsed) {
               setError(null);
@@ -149,6 +151,12 @@ export function DateField({ value, onChange, invalid, accessibilityLabel, inline
           placeholder="DD/MM/YYYY"
           invalid={invalid}
           accessibilityLabel={accessibilityLabel}
+          onBlur={() => {
+            if (!parseDateInput(draft, value)) {
+              setDraft(formatDateInput(value));
+              setError(null);
+            }
+          }}
           inline={inline}
         />
         {error ? <WebErrorText message={error} /> : null}
@@ -189,13 +197,15 @@ export function DateField({ value, onChange, invalid, accessibilityLabel, inline
 export function TimeField({ value, onChange, invalid, accessibilityLabel, inline = false }: BaseProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState(() => formatTimeInput(value));
 
   if (Platform.OS === 'web') {
     return (
       <View>
         <TextField
-          value={formatTimeInput(value)}
+          value={draft}
           onChangeText={(text) => {
+            setDraft(text);
             const parsed = parseTimeInput(text, value);
             if (parsed) {
               setError(null);
@@ -207,6 +217,12 @@ export function TimeField({ value, onChange, invalid, accessibilityLabel, inline
           placeholder="HH:mm"
           invalid={invalid}
           accessibilityLabel={accessibilityLabel}
+          onBlur={() => {
+            if (!parseTimeInput(draft, value)) {
+              setDraft(formatTimeInput(value));
+              setError(null);
+            }
+          }}
           inline={inline}
         />
         {error ? <WebErrorText message={error} /> : null}
@@ -270,7 +286,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    flex: 1,
+    alignSelf: 'stretch',
+    minHeight: todaySpacing.formRowMinHeight,
     gap: todaySpacing.cardInnerGap,
   },
   inlineValue: {

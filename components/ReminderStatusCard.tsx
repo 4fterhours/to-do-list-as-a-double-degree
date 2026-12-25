@@ -150,12 +150,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     padding: todaySpacing.cardPadding,
     marginTop: todaySpacing.sectionGap,
+    marginBottom: todaySpacing.sectionGap,
   },
   compact: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: todaySpacing.cardGap,
     marginTop: todaySpacing.sectionGap,
+    marginBottom: todaySpacing.sectionGap,
   },
   compactText: {
     flex: 1,
