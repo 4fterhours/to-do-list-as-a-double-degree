@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   geometry,
@@ -10,6 +10,7 @@ import {
   todayTypography,
 } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
+import { PressableScale } from './Motion';
 
 /**
  * Header layar pengelolaan: tombol kembali bulat + judul + aksi pill.
@@ -39,18 +40,16 @@ export function ScreenHeader({
 
   return (
     <View style={styles.container}>
-      <Pressable
+      <PressableScale
         onPress={() => router.back()}
+        pressedOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="Kembali"
         hitSlop={todaySpacing.cardGap}
-        style={({ pressed }) => [
-          styles.backButton,
-          { backgroundColor: today.card, opacity: pressed ? 0.7 : 1 },
-        ]}
+        style={[styles.backButton, { backgroundColor: today.card }]}
       >
         <Ionicons name="chevron-back" size={geometry.icon} color={today.textPrimary} />
-      </Pressable>
+      </PressableScale>
 
       <View style={styles.titleColumn}>
         <Text style={[styles.title, { color: today.textPrimary }]} accessibilityRole="header">
@@ -62,20 +61,18 @@ export function ScreenHeader({
       </View>
 
       {actionLabel && onAction ? (
-        <Pressable
+        <PressableScale
           onPress={onAction}
+          pressedOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={actionAccessibilityLabel ?? actionLabel}
-          style={({ pressed }) => [
-            styles.actionButton,
-            { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
-          ]}
+          style={[styles.actionButton, { backgroundColor: today.buttonBackground }]}
         >
           {actionIcon ? (
             <Ionicons name={actionIcon} size={geometry.iconSmall} color={today.buttonIcon} />
           ) : null}
           <Text style={[styles.actionLabel, { color: today.buttonIcon }]}>{actionLabel}</Text>
-        </Pressable>
+        </PressableScale>
       ) : null}
     </View>
   );

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   geometry,
@@ -9,6 +9,7 @@ import {
   todayTypography,
 } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
+import { PressableScale } from './Motion';
 
 type ButtonProps = {
   label: string;
@@ -30,24 +31,19 @@ export function PrimaryButton({
   const today = colors.today;
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled}
+      pressedOpacity={0.85}
+      disabledOpacity={0.5}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.base,
-        styles.primary,
-        {
-          backgroundColor: today.buttonBackground,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
-        },
-      ]}
+      style={[styles.base, styles.primary, { backgroundColor: today.buttonBackground }]}
     >
       {icon ? <Ionicons name={icon} size={geometry.iconSmall} color={today.buttonIcon} /> : null}
       <Text style={[styles.primaryLabel, { color: today.buttonIcon }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -63,21 +59,19 @@ export function SecondaryButton({
   const today = colors.today;
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled}
+      pressedOpacity={0.7}
+      disabledOpacity={0.5}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.base,
-        styles.secondary,
-        { backgroundColor: today.card, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 },
-      ]}
+      style={[styles.base, styles.secondary, { backgroundColor: today.card }]}
     >
       {icon ? <Ionicons name={icon} size={geometry.iconSmall} color={today.textPrimary} /> : null}
       <Text style={[styles.secondaryLabel, { color: today.textPrimary }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -92,23 +86,19 @@ export function DangerButton({
   const { colors } = useTheme();
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled}
+      pressedOpacity={0.7}
+      disabledOpacity={0.5}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          backgroundColor: colors.overdue.background,
-          opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
-        },
-      ]}
+      style={[styles.base, { backgroundColor: colors.overdue.background }]}
     >
       {icon ? <Ionicons name={icon} size={geometry.iconSmall} color={colors.overdue.text} /> : null}
       <Text style={[styles.secondaryLabel, { color: colors.overdue.text }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

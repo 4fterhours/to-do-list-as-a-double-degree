@@ -9,18 +9,19 @@ Studio, JDK, Android SDK, atau `adb`: kompilasi berjalan di server Expo (EAS Bui
 |---|---|
 | SDK | Expo 58.0.19 · React Native 0.88.0 |
 | expo-dev-client | 58.0.15 (tetap terpasang, dipakai profil `development`) |
-| Picker tanggal/jam | `@react-native-community/datetimepicker` 9.2.1 (**modul native**) |
+| Picker tanggal/jam | `DateTimeField` — bottom sheet kustom JS (kalender + dua kolom jam); `@react-native-community/datetimepicker` 9.2.1 masih terpasang tetapi tidak dipakai UI |
 | Notifikasi lokal | `expo-notifications` 58.1.7 (**modul native**, ditambahkan Tahap 6) |
 | applicationId | `com.afterhours.kelashariini` · versionCode `1` |
 | Android minimum | `minSdkVersion 24` → **Android 10 (API 29) didukung** |
 | Versi skema database | **`PRAGMA user_version = 2`** |
 | Profil APK | `preview` (internal distribution, `buildType: apk`) |
 
-> **APK lama tidak bisa dipakai untuk menguji versi ini.** Dua modul native baru
-> (`@react-native-community/datetimepicker`, dan `expo-notifications` sejak Tahap 6) hanya ikut
-> terkompilasi pada build EAS **baru**. Bila APK sebelumnya masih terpasang, **copot dulu** lalu
-> pasang APK hasil build terbaru. Setelah build yang memuat `expo-notifications` terpasang, perubahan
-> JavaScript berikutnya **tidak** memerlukan pemasangan APK ulang — cukup dev server (`--dev-client`).
+> **APK lama tidak bisa dipakai untuk menguji versi ini.** Modul native `expo-notifications`
+> (sejak Tahap 6) hanya ikut terkompilasi pada build EAS **baru**; picker tanggal/jam kini berupa
+> bottom sheet JS sehingga tidak bergantung pada modul native picker. Bila APK sebelumnya masih
+> terpasang, **copot dulu** lalu pasang APK hasil build terbaru. Setelah build yang memuat
+> `expo-notifications` terpasang, perubahan JavaScript berikutnya **tidak** memerlukan pemasangan
+> APK ulang — cukup dev server (`--dev-client`).
 
 ---
 
@@ -30,7 +31,7 @@ Dua lapisan pengujian ini berbeda dan **tidak saling menggantikan**:
 
 | Lapisan | Dijalankan di | Membuktikan | Tidak membuktikan |
 |---|---|---|---|
-| **Logika & data (Node)** — `npm test` (191 test, 41 suite) | sandbox/komputer, `node:sqlite` | migrasi v1→v2 mempertahankan data, CRUD SQL, seed idempoten, validasi form murni, urutan deadline, urutan hari, slot pengingat, klasifikasi izin/modul/channel notifikasi, sinkronisasi & rekonsiliasi pengingat, perilaku saat channel gagal dibuat | tampilan, gesture, picker native, safe area, performa di HP, kemunculan notifikasi sungguhan, perilaku setelah reboot, pergeseran Doze |
+| **Logika & data (Node)** — `npm test` (191 test, 41 suite) | sandbox/komputer, `node:sqlite` | migrasi v1→v2 mempertahankan data, CRUD SQL, seed idempoten, validasi form murni, urutan deadline, urutan hari, slot pengingat, klasifikasi izin/modul/channel notifikasi, sinkronisasi & rekonsiliasi pengingat, perilaku saat channel gagal dibuat | tampilan, gesture, bottom sheet tanggal/jam, safe area, performa di HP, kemunculan notifikasi sungguhan, perilaku setelah reboot, pergeseran Doze |
 | **Runtime Android (APK)** | emulator Android 10 atau HP Android 10 | semua hal di atas **plus** UI, dialog native, persistensi setelah app ditutup, dark mode, font besar | — |
 
 Uji Node **bukan** pengganti uji perangkat. Sampai APK terbaru dipasang dan checklist di §5
@@ -177,10 +178,13 @@ Centang hanya yang benar-benar diamati. Bila satu langkah gagal, catat langkah k
 - [ ] Ketuk **Jadwal** → muncul daftar jadwal dikelompokkan per hari.
 - [ ] Ketuk **Tambah jadwal** → form terbuka; chip **hari** dan chip **mata kuliah** bisa digulir.
 - [ ] Membuat jadwal baru: pilih **Mata kuliah baru** → ketik nama → pilih hari → atur jam mulai &
-      jam selesai lewat **dialog picker native** → isi ruang (opsional) → pengingat `15` → **Simpan**.
+      jam selesai lewat **bottom sheet dua kolom jam** → isi ruang (opsional) → pengingat `15` → **Simpan**.
 - [ ] Setelah simpan, form tertutup, daftar menampilkan jadwal baru pada hari yang benar.
 - [ ] Jadwal baru untuk **hari ini** muncul di layar Hari Ini (kartu kelas berikutnya / sisa kelas).
-- [ ] Picker tanggal/jam menampilkan dialog native; tombol *Batal* menutup dialog tanpa mengubah nilai.
+- [ ] Picker jam membuka bottom sheet dua kolom (Jam/Menit) dan langsung menggulir ke nilai tersimpan;
+      **Selesai** menerapkan pilihan. Tombol X, backdrop, atau Back menutup sheet tanpa mengubah nilai.
+- [ ] Picker tanggal (di form tugas) membuka kalender mulai Senin dengan label bulan Indonesia; pilih
+      tanggal lalu **Selesai** → nilainya berubah. **Selesai** tanpa memilih tanggal tidak merusak nilai.
 
 ### C. CRUD jadwal — ubah, hapus, validasi
 
@@ -198,7 +202,7 @@ Centang hanya yang benar-benar diamati. Bila satu langkah gagal, catat langkah k
 ### D. CRUD tugas
 
 - [ ] Ketuk **Tugas** → daftar terbagi **Belum selesai** dan **Selesai**.
-- [ ] **Tambah tugas**: judul + tanggal (picker) + jam (picker) + mata kuliah opsional → **Simpan**.
+- [ ] **Tambah tugas**: judul + tanggal (bottom sheet kalender) + jam (bottom sheet dua kolom) + mata kuliah opsional → **Simpan**.
 - [ ] Tugas baru muncul di daftar dan (bila belum selesai) di layar Hari Ini sesuai deadline.
 - [ ] **Ubah tugas**: ubah judul dan deadline → tersimpan dan urutan menyesuaikan deadline baru.
 - [ ] **Relasi mata kuliah**: pilih chip mata kuliah → tersimpan; ketuk chip yang sama sekali lagi →
@@ -461,7 +465,6 @@ direkonsiliasi dari isi `schedules` dan dari metadata notifikasi yang tersimpan 
 | `projectId` tidak ditemukan | Proyek belum ditautkan di repo ini | tautkan proyek yang **sudah ada** dengan `npx eas-cli@latest init --id <project-id>` (§3a). Jangan tulis UUID manual dan jangan buat proyek baru |
 | `android.versionCode is required` | `appVersionSource: local` | `versionCode` sudah `1` di `app.json` |
 | Build gagal saat mengompilasi modul native | dependency native belum ter-resolve | kirim log build; jangan ubah `targetSdk` sembarangan |
-| Aplikasi crash saat membuka form tanggal | APK lama (tanpa `datetimepicker`) | build ulang lewat EAS, copot APK lama |
 | Notifikasi tidak pernah muncul | APK lama (tanpa `expo-notifications`), atau izin belum diberikan | pasang APK baru, tekan **Aktifkan pengingat**, lalu jalankan §5I |
 | Notifikasi tetap tidak muncul setelah izin diberikan dan channel ada | kemungkinan channel gagal dibuat (F2A-1) sehingga jatuh ke channel cadangan, atau alarm dibatalkan karena *Force stop* | jalankan §5M, periksa `adb logcat -s ReactNativeJS:V` untuk `Gagal membuat channel pengingat` |
 | Notifikasi muncul tetapi tidak berbunyi | channel Importance diubah pengguna jadi senyap | cek Pengaturan → Notifications → **Pengingat Kuliah** |

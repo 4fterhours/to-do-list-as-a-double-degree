@@ -1,11 +1,12 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getAllSchedules } from '../db/schedules';
 import type { Schedule } from '../db/types';
 import { useFocusQuery } from '../hooks/useFocusQuery';
+import { takeRememberedScheduleDay } from '../lib/scheduleDay';
 import {
   radius,
   tabularNumbers,
@@ -15,6 +16,7 @@ import {
 } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 import { ChipRow } from './ChipRow';
+import { PressableScale, Reveal, useInitialReveal } from './Motion';
 import { ReminderStatusCard } from './ReminderStatusCard';
 import { ScreenHeader } from './ScreenHeader';
 
@@ -44,6 +46,17 @@ export function SchedulesScreen() {
   const router = useRouter();
   const { state, reload } = useFocusQuery(getAllSchedules);
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDay());
+  const { reveal, stop: stopReveal } = useInitialReveal(state.status === 'ready');
+
+  useFocusEffect(
+    useCallback(() => {
+      const day = takeRememberedScheduleDay();
+      if (day !== null) {
+        stopReveal();
+        setSelectedDay(day);
+      }
+    }, [stopReveal])
+  );
 
   const schedules = state.status === 'ready' ? state.data : [];
   const daySchedules = schedules
@@ -79,7 +92,10 @@ export function SchedulesScreen() {
                 options={DAY_OPTIONS}
                 selected={String(selectedDay)}
                 onSelect={(value) => {
-                  if (value !== null) setSelectedDay(Number(value));
+                  if (value !== null) {
+                    stopReveal();
+                    setSelectedDay(Number(value));
+                  }
                 }}
                 accessibilityLabel="Pilih hari"
                 compact
@@ -92,7 +108,9 @@ export function SchedulesScreen() {
           </View>
         }
         renderItem={({ item, index }) => (
-          <ScheduleCard schedule={item} isLastOfDay={index === daySchedules.length - 1} />
+          <Reveal index={index} animate={reveal}>
+            <ScheduleCard schedule={item} isLastOfDay={index === daySchedules.length - 1} />
+          </Reveal>
         )}
         ListEmptyComponent={
           state.status === 'ready' ? (
@@ -117,30 +135,32 @@ function ScheduleCard({
   const room = schedule.room ?? 'Ruang belum ditentukan';
 
   return (
-    <Pressable
+    <PressableScale
       onPress={() => router.push(`/jadwal/${schedule.id}`)}
+      pressedOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={`${schedule.courseName}, ${WEEK_LABELS[schedule.dayOfWeek]}, ${schedule.startTime} sampai ${schedule.endTime}, ${room}. Ketuk untuk mengedit.`}
-      style={({ pressed }) => [
+      style={[
         styles.card,
         {
           backgroundColor: today.card,
           marginBottom: isLastOfDay ? 0 : todaySpacing.cardGap,
-          opacity: pressed ? 0.7 : 1,
         },
       ]}
     >
       <View style={styles.timeColumn}>
-        <Text style={[styles.timeStart, { color: today.textPrimary }]}>
+        <Text style={[styles.timeStart, { color: today.textPrimary }]} numberOfLines={1}>
           {schedule.startTime}
         </Text>
-        <Text style={[styles.timeEnd, { color: today.textMuted }]}>{schedule.endTime}</Text>
+        <Text style={[styles.timeEnd, { color: today.textMuted }]} numberOfLines={1}>
+          {schedule.endTime}
+        </Text>
       </View>
       <View style={styles.info}>
         <Text style={[styles.course, { color: today.textPrimary }]}>{schedule.courseName}</Text>
         <Text style={[styles.room, { color: today.textMuted }]}>{room}</Text>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -154,17 +174,15 @@ function ReadError({ message, onRetry }: { message: string; onRetry: () => void 
         Jadwal belum dapat dimuat
       </Text>
       <Text style={[styles.errorDetail, { color: today.textMuted }]}>{message}</Text>
-      <Pressable
+      <PressableScale
         onPress={onRetry}
+        pressedOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="Coba lagi memuat jadwal"
-        style={({ pressed }) => [
-          styles.retry,
-          { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
-        ]}
+        style={[styles.retry, { backgroundColor: today.buttonBackground }]}
       >
         <Text style={[styles.retryText, { color: today.buttonIcon }]}>Coba lagi</Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
@@ -189,7 +207,7 @@ const styles = StyleSheet.create({
     padding: todaySpacing.cardPadding,
   },
   timeColumn: {
-    width: todaySpacing.scheduleColumn,
+    minWidth: todaySpacing.scheduleColumn,
     flexShrink: 0,
     gap: todaySpacing.infoGap,
   },

@@ -22,6 +22,7 @@ import {
 import type { Course } from '../db/types';
 import { useFocusQuery } from '../hooks/useFocusQuery';
 import { requestReminderSync } from '../lib/notificationSync';
+import { rememberScheduleDay } from '../lib/scheduleDay';
 import { todayFontFamily, todaySpacing, todayTypography } from '../lib/tokens';
 import { clockToMinutes } from '../lib/time';
 import {
@@ -316,6 +317,7 @@ function ScheduleForm({
       }
 
       requestReminderSync(db);
+      rememberScheduleDay(input.dayOfWeek);
       router.back();
     } catch (error) {
       console.error('[jadwal] Gagal menyimpan jadwal:', error);

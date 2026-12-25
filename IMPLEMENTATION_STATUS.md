@@ -6,8 +6,8 @@ Semua status di bawah berasal dari pemeriksaan file dan perintah yang dijalankan
 | | |
 |---|---|
 | Terakhir diperbarui | **2026-12-26** (UI Polish & Visual Bug Fixing) |
-| Tahap saat ini | **UI Polish & Visual Bug Fixing selesai di kode dan lolos pemeriksaan statis**; verifikasi visual/perangkat belum dilakukan. |
-| Kode terakhir diverifikasi | `npm test` **191/191** (41 suite) · `npx tsc --noEmit` 0 · `npx expo lint` 0 error 0 warning · `npx expo export --platform android` 0 (`entry-b8f8cf75b720103d4d424343ea4ed17b.hbc`) |
+| Tahap saat ini | **Perbaikan jadwal baru tidak tampil selesai di kode dan lolos pemeriksaan statis**; verifikasi visual/perangkat belum dilakukan. |
+| Kode terakhir diverifikasi | `npm test` **197/197** (43 suite) · `npx tsc --noEmit` 0 · `npx expo lint` 0 error 0 warning · `npx expo export --platform android` 0 (`entry-1755328e49e7e8565bce019f0594520a.hbc`) |
 | Pengujian di perangkat | CRUD: dilaporkan lulus oleh pengguna di emulator Android 10 (**tidak diverifikasi dari workspace ini**). Notifikasi: **BELUM DIUJI** — perlu dev build baru yang memuat `expo-notifications`. Redesign UI + UI polish: **BELUM DIVERIFIKASI VISUAL** di perangkat. |
 
 Legenda status:
@@ -41,7 +41,9 @@ Legenda status:
 - **Fase 2A (2026-11-01)** menutup temuan F2-1 (izin gagal dibaca tidak lagi dilaporkan sebagai penolakan izin), mengaudit kegagalan notification channel Android beserta test keputusannya, menaikkan syarat Node menjadi `>= 22.18.0`, dan menghapus flag `--experimental-sqlite` yang tidak lagi diperlukan. Jumlah test menjadi **191**. Rinciannya di §7.5 dan §7.6.
 - **Fase 3 (2026-11-01)** menyamakan seluruh dokumentasi dengan kode aktual (README, PRD, ANDROID_TESTING, AGENTS, DESIGN_BRIEF) dan mengaudit konfigurasi EAS. **Tidak ada perubahan kode aplikasi, skema, token desain, atau dependency.** Rincian temuan ada di §7.7, status EAS di §9.
 - **UI Polish & Visual Bug Fixing (2026-12-26)** memperbaiki jarak kartu pengingat di Jadwal, target sentuh checkbox dan field inline, aksesibilitas `SelectRow`, keyboard/footer bottom sheet, serta input tanggal/jam web. Rincian dan hasil pemeriksaan ada di §7.10.
-- Seluruh perubahan Fase 1–3, redesign UI, dan form baris sudah di-commit (`394fd77` … `a6786f5`). Perubahan **UI Polish 2026-12-26** belum di-commit (menunggu review).
+- **Pemilih tanggal & jam (2026-12-26)** mengganti pemilih native dengan bottom sheet kustom bertema Hari Ini (kalender Indonesia + dua kolom jam) dan mengekstrak `BottomSheet` bersama untuk `SelectSheet`/`DateTimeField`. Rincian dan hasil pemeriksaan ada di §7.12.
+- **Anti-kedip daftar tugas (2026-12-26)** membuat reload data diam-diam (data lama tetap tampil), animasi masuk sekali saja, centang optimistis dengan rollback saat gagal, dan transisi layout saat kartu pindah bagian. Rincian di §7.13.
+- Seluruh perubahan Fase 1–3, redesign UI, dan form baris sudah di-commit (`394fd77` … `a6786f5`). Perubahan **UI Polish, animasi, pemilih tanggal/jam, dan anti-kedip daftar tugas 2026-12-26** sudah di-commit dan di-push ke `main` (2026-12-26).
 
 ### 1.1 Status implementasi ≠ status pengujian
 
@@ -66,25 +68,30 @@ Artinya: CRUD **sudah ada di kode**, tetapi **belum terverifikasi pada APK/peran
 | HEAD | `a6786f5` — *Form jadwal dan tugas gaya baris dengan bottom sheet* |
 | Commit sebelumnya | `5024d43`, `b94dc65`, `edd64ee`, `f59d2b8` |
 | Remote | `https://github.com/4fterhours/to-do-list-as-a-double-degree.git` |
-| Working tree | **Kotor, belum di-commit** — 9 berkas komponen + `IMPLEMENTATION_STATUS.md` berubah; 15 screenshot `android-qa-*.png` untracked (build UI lama) |
+| Working tree | **Bersih setelah commit dan push 2026-12-26** — komponen UI (termasuk `BottomSheet.tsx` baru), hook `useReducedMotion.ts`, `lib/tokens.ts`, dan dokumen; 15 screenshot `android-qa-*.png` ikut dikomit (build UI lama) |
 | Node minimum untuk test | 22.18.0 (terpasang 22.22.3 · npm 10.9.8) |
 | Runtime aplikasi | Expo 58.0.19 · React Native 0.88.0 · TypeScript 6.0.3 · SQLite 3.51.3 (uji) |
 
-### 2.1 Perubahan yang belum di-commit
+### 2.1 Perubahan yang dikomit 2026-12-26
 
-Tahap **UI Polish & Visual Bug Fixing (2026-12-26)**; seluruh commit sebelumnya (`394fd77` … `a6786f5`) sudah di-commit.
+Tahap **UI Polish, animasi, dan pemilih tanggal/jam (2026-12-26)**; seluruh commit sebelumnya (`394fd77` … `a6786f5`) sudah di-commit.
 
 | Kelompok | Berkas | Isi |
 |---|---|---|
+| Bottom sheet bersama & picker | `components/BottomSheet.tsx` (baru), `components/SelectSheet.tsx`, `components/DateTimeField.tsx` | kerangka sheet diekstrak untuk dipakai bersama; pemilih tanggal kalender Indonesia + jam dua kolom + tombol Selesai; web tidak berubah |
 | Bottom sheet & form jadwal | `components/SelectSheet.tsx`, `components/ScheduleFormScreen.tsx` | keyboard avoidance, opsi dapat menggulir, footer berisi input mata kuliah baru + tombol Selesai, tutup sheet menutup keyboard |
 | Baris form & field | `components/FormCard.tsx`, `components/TextField.tsx`, `components/DateTimeField.tsx` | `SelectRow` tetap bisa ditekan tanpa menelan pesan error/hint; target sentuh field inline 56dp; draft input tanggal/jam web; dukungan `onBlur` |
 | Layar daftar | `components/ReminderStatusCard.tsx`, `components/SchedulesScreen.tsx`, `components/TasksScreen.tsx` | jarak 28dp setelah kartu pengingat; target sentuh checkbox 48dp; rapikan format |
+| Anti-kedip daftar tugas | `components/TasksScreen.tsx`, `components/Motion.tsx`, `hooks/useFocusQuery.ts`, `hooks/useTodayData.ts`, `lib/queryState.ts` (baru), `tests/lib/queryState.test.mjs` (baru) | reload diam-diam tanpa skeleton ulang; centang optimistis + rollback error; transisi layout antar bagian |
+| Hari jadwal setelah simpan | `components/ScheduleFormScreen.tsx`, `components/SchedulesScreen.tsx`, `lib/scheduleDay.ts` (baru), `tests/lib/scheduleDay.test.mjs` (baru) | layar Jadwal membuka hari jadwal yang baru disimpan (`A�7.14`) |
+| Animasi & gerak | `hooks/useReducedMotion.ts`, `components/Motion.tsx`, layar/komponen terkait | `PressableScale`, `Reveal`, reduce motion (`§7.11`) |
 | Lint | `components/ConfirmDialog.tsx` | hapus import `geometry` yang tidak dipakai |
-| Dokumentasi | `IMPLEMENTATION_STATUS.md` | laporan tahap ini |
+| Dokumentasi | `IMPLEMENTATION_STATUS.md`, `DESIGN_BRIEF.md`, `README.md`, `ANDROID_TESTING.md`, `PRD.md` | laporan tahap dan sinkronisasi status picker |
 | Artefak QA (untracked) | `android-qa-*.png` (15 berkas) | screenshot build UI lama; bukan bukti visual untuk UI sekarang |
 
 **Tidak berubah:** skema SQLite/migrasi/seed, CRUD (`db/`), logika waktu/validasi/notifikasi (`lib/`),
-routing (`src/app/`), token (`lib/tokens.ts`), dependency (`package.json`), `app.json`, dan `eas.json`.
+routing (`src/app/`), dependency (`package.json`), `app.json`, dan `eas.json`. `lib/tokens.ts` sudah
+berubah pada tahap UI Polish sebelumnya; tahap pemilih tanggal/jam tidak menambah token.
 
 > **Catatan workspace.** `.git` di sandbox ini dapat kembali ke `1b6d5ca` di antara sesi (clone ulang).
 > Prosedur pemulihan yang dipakai dan aman — **setelah** memverifikasi setiap berkas di disk identik dengan
@@ -155,7 +162,7 @@ routing (`src/app/`), token (`lib/tokens.ts`), dependency (`package.json`), `app
 |---|---|
 | Android | Kode siap; **build & uji perangkat belum ada**. `extra.eas.projectId` belum ada di `app.json` dan tidak dapat diverifikasi dari sandbox — lihat §9. |
 | iOS | `BELUM DIUJI` — kompatibel secara kode, belum pernah dijalankan |
-| Web | `SEBAGIAN` — bukan target. SQLite di browser butuh COOP/COEP (server dev Metro tidak mengirimnya); picker tanggal native tidak tersedia sehingga form memakai isian teks `DD/MM/YYYY` dan `HH:mm` |
+| Web | `SEBAGIAN` — bukan target. SQLite di browser butuh COOP/COEP (server dev Metro tidak mengirimnya); pemilih tanggal/jam web sengaja tetap memakai isian teks `DD/MM/YYYY` dan `HH:mm` |
 
 ---
 
@@ -173,7 +180,8 @@ routing (`src/app/`), token (`lib/tokens.ts`), dependency (`package.json`), `app
 | `components/TaskRow.tsx` (91), `StatusLabel.tsx` (44) | Baris tugas + badge status bertekstual |
 | `components/SchedulesScreen.tsx` (254), `ScheduleFormScreen.tsx` (545) | Daftar & form jadwal: pemilih mata kuliah (chip), validasi, hapus berkonfirmasi, pesan jadwal duplikat |
 | `components/TasksScreen.tsx` (292), `TaskFormScreen.tsx` (354) | Daftar & form tugas (termasuk selesai/buka kembali) |
-| `components/{ScreenHeader,FormField,TextField,ChipRow,DateTimeField,Buttons,ConfirmDialog}.tsx` | Komponen UI bersama |
+| `components/{ScreenHeader,FormField,TextField,ChipRow,DateTimeField,Buttons,ConfirmDialog,SelectSheet,BottomSheet,Motion}.tsx` | Komponen UI bersama; `BottomSheet` adalah kerangka sheet bersama untuk pilihan dan pemilih tanggal/jam |
+| `hooks/useReducedMotion.ts` | Store reduce motion untuk animasi (`Motion`, `BottomSheet`) |
 | `components/DatabaseErrorBoundary.tsx` (74) | Menangkap kegagalan inisialisasi database |
 | `db/schema.ts` (119) | `SCHEMA_VERSION = 2`, `SCHEMA_V1_SQL`, `SCHEMA_V2_SQL`, `DEADLINE_SOON_MS` |
 | `db/database.ts` (140) | `DATABASE_NAME`, `MIGRATIONS`, `migrate`, `enableForeignKeys`, `initializeDatabase` |
@@ -239,6 +247,10 @@ Pemeriksaan terkini (dijalankan ulang dari repository, bukan dari `/tmp`):
 | 20 | TypeScript | `npx tsc --noEmit` | **exit 0**, tanpa keluaran | 2026-12-26 UI Polish |
 | 21 | Lint | `npx expo lint` | **exit 0**, 0 error 0 warning | 2026-12-26 UI Polish |
 | 22 | Bundling Android | `npx expo export --platform android` | **exit 0** — `entry-b8f8cf75b720103d4d424343ea4ed17b.hbc` (3,3 MB) | 2026-12-26 UI Polish |
+| 23 | Test suite permanen | `npm test` | **197/197 lulus**, 43 suite, exit 0 | 2026-12-26 perbaikan jadwal baru |
+| 24 | TypeScript | `npx tsc --noEmit` | **exit 0**, tanpa keluaran | 2026-12-26 perbaikan jadwal baru |
+| 25 | Lint | `npx expo lint` | **exit 0**, 0 error 0 warning | 2026-12-26 perbaikan jadwal baru |
+| 26 | Bundling Android | `npx expo export --platform android` | **exit 0** (`entry-1755328e49e7e8565bce019f0594520a.hbc`, 3,3 MB) | 2026-12-26 perbaikan jadwal baru |
 
 > Hash bundel Android **berbeda** dari Fase 1 (`entry-1103c4d9…` → `entry-1a208f2f…`). Itu wajar: Fase 2A
 > mengubah kode produksi (`lib/classReminders.ts`, `lib/notificationSync.ts`, `lib/notifications.ts`,
@@ -346,9 +358,9 @@ perangkat/emulator. Urutan penutupannya mengikuti `ANDROID_TESTING.md` §5.
 | # | Belum diuji | Alasan / dampak | Checklist |
 |---|---|---|---|
 | 1 | Build Android (EAS) | Sandbox tidak dapat menjangkau `api.expo.dev` (TLS ditolak) dan tidak punya sesi Expo; `app.json` di repo ini belum punya `extra.eas.projectId` (lihat §9). Build harus dijalankan dari mesin Anda | `ANDROID_TESTING.md` §3 |
-| 2 | Dev build baru yang memuat `expo-notifications` dan `@react-native-community/datetimepicker` | Keduanya modul native; dev client/APK lama tidak memuatnya, sehingga notifikasi & picker tidak bisa diuji sebelum APK baru dipasang | `ANDROID_TESTING.md` §3 |
+| 2 | Dev build baru yang memuat `expo-notifications` | Modul native; dev client/APK lama tidak memuatnya, sehingga notifikasi tidak bisa diuji sebelum APK baru dipasang. Picker tanggal/jam kini bottom sheet JS sehingga tidak menunggu modul native picker | `ANDROID_TESTING.md` §3 |
 | 3 | Aplikasi berjalan di Android 10 | Bergantung pada #1. Semua `AC-A*`, `AC-B1..B9` (UI), `AC-C1..C7` (UI) berstatus **BELUM DIUJI** | §5A–§5E |
-| 4 | Date/time picker native | Modul native; perilaku perangkat (termasuk `display="default"` di iOS) belum pernah dilihat | §5B–§5D |
+| 4 | Bottom sheet pemilih tanggal/jam | Komponen UI murni; kalender Indonesia, auto-scroll jam, tombol Selesai, dark mode, dan perilaku Back belum pernah dilihat di perangkat | §5B–§5D |
 | 5 | Light/dark mode di perangkat | Belum pernah dilihat di HP; hanya diverifikasi lewat token | §5G |
 | 6 | Font besar / `fontScale`, safe area, layar < 360 dp | Belum pernah diuji di perangkat | §5G |
 | 7 | Performa pada data puluhan jadwal/tugas | Belum ada pengukuran di perangkat; hanya alasan desain (tanpa polling, `FlatList`) | §5L |
@@ -361,7 +373,7 @@ perangkat/emulator. Urutan penutupannya mengikuti `ANDROID_TESTING.md` §5.
 | 14 | **Build tanpa modul notifikasi (D6)** | Jalur `module-unavailable` teruji di Node dengan modul dipalsukan; build nyata tanpa modul belum pernah dicoba | §5M |
 | 15 | Uji lapisan UI (komponen `.tsx`, hook) | Belum ada; butuh renderer React Native (dependency baru di luar batasan Fase 2). Test suite menutup lapisan data & logika saja | — |
 | 16 | Skenario APK lengkap (CRUD, duplikat, picker, relasi mata kuliah, persistensi) | Pengguna melaporkan CRUD lulus di emulator Android 10; hasil itu **tidak dapat diverifikasi dari workspace ini** | §5A–§5H |
-| 17 | UI polish 2026-12-26 (keyboard bottom sheet, footer input, target sentuh, jarak, aksesibilitas, draft web) | Hanya lolos `tsc`/lint/bundling; belum ada bukti visual/perangkat atau uji komponen UI | §5G |
+| 17 | UI polish, animasi, dan pemilih tanggal/jam 2026-12-26 (keyboard bottom sheet, footer input, target sentuh, jarak, aksesibilitas, draft web, kalender, dua kolom jam) | Hanya lolos `tsc`/lint/bundling; belum ada bukti visual/perangkat atau uji komponen UI | §5G |
 
 ---
 
@@ -387,7 +399,7 @@ perangkat/emulator. Urutan penutupannya mengikuti `ANDROID_TESTING.md` §5.
 | K5 | `course_id` NULL dipetakan menjadi `0` | Sentinel 0 bukan id sah; berpotensi menyamarkan data yang belum ter-backfill | **Selesai** — `Schedule.courseId` bertipe `number \| null`; nilai `0` tidak lagi diproduksi dan FK menolaknya |
 | K6 | Tidak ada pengecekan izin/batas jumlah data | Wajar untuk pemakaian pribadi | **Diterima** |
 | K7 | Tidak ada test suite di repo (harness hanya di `/tmp`) | Regresi hanya terdeteksi manual dan hasil uji lama tidak dapat direproduksi dari repo | **Selesai (Fase 2)** — `npm test` menjalankan 191 test dari `tests/` tanpa dependency baru |
-| K8 | Perilaku `@react-native-community/datetimepicker` di iOS belum pernah dijalankan (`display="default"` + tutup otomatis setelah memilih) | Bisa terasa kurang pas di iOS (platform berikutnya) | **Terbuka** — tinjau saat iOS menjadi target |
+| K8 | ~~Perilaku `@react-native-community/datetimepicker` di iOS belum pernah dijalankan~~ | — | **Ditutup 2026-12-26** — pemilih tanggal/jam diganti bottom sheet kustom JS; modul ini tidak lagi dipanggil UI (masih ada di dependency) |
 | K9 | Notifikasi memakai `delivery: 'bestEffort'` (bukan alarm exact) | Di Android 12+ Doze dapat menunda notifikasi beberapa menit; jadwal kuliah tetap tampil benar di aplikasi | **Diterima** — tidak memakai `USE_EXACT_ALARM` karena aplikasi tidak butuh ketepatan detik |
 | K10 | Tidak ada notifikasi deadline tugas | Data tugas belum punya kolom menit pengingat dan PRD belum menetapkan aturan waktunya | **Terbuka** — kandidat tahap berikutnya bila PRD diperluas |
 | K11 | `reminder_minutes = 0` berarti notifikasi tepat saat kelas dimulai | Bisa terasa terlambat bagi sebagian pengguna (notifikasi dan kelas mulai bersamaan) | **Diputuskan** — konsisten dengan CHECK 0–1440 dan dijelaskan di form + PRD |
@@ -566,6 +578,108 @@ safe area, font besar, TalkBack), input tanggal/jam web di browser nyata, dan uj
 Screenshot `android-qa-*.png` yang ada berasal dari build UI lama dan tidak dipakai sebagai bukti visual.
 Tidak ada APK yang dibangun pada tahap ini.
 
+### 7.11 Pemolesan bottom sheet + animasi halus (2026-12-26)
+
+**Ruang lingkup:** `components/SelectSheet.tsx` (handle bar, tombol tutup 48dp, opsi terpilih memakai
+warna tombol, `statusBarTranslucent`/`navigationBarTranslucent`), jam pada kartu jadwal tidak lagi
+terpotong (`numberOfLines={1}` + `minWidth` kolom jam), dan animasi memakai `Animated` bawaan React Native
+tanpa dependency baru. **Tidak berubah:** warna/layout lain, database, logika, routing, notifikasi.
+
+| Perubahan | Bukti di kode |
+|---|---|
+| Store reduce motion + helper `PressableScale` (scale 0.97, 100 ms), `Reveal` (fade + geser 8dp, jeda 40 ms, maks 6 kartu), `useInitialReveal` | `hooks/useReducedMotion.ts`, `components/Motion.tsx` |
+| Bottom sheet naik/turun 250 ms + backdrop fade; animasi keluar selesai dulu baru unmount; hormati reduce motion | `components/SelectSheet.tsx` |
+| Tombol, chip, kartu, dan baris yang dapat ditekan memakai `PressableScale` | `components/{Buttons,ChipRow,DateTimeField,FormCard,ScreenHeader,SchedulesScreen,TodayScreen,TasksScreen,SelectSheet}.tsx` |
+| Reveal kartu hanya saat pemuatan pertama layar pada Hari Ini, Jadwal, dan Tugas; checkbox tugas pop saat dicentang tanpa menunda penyimpanan | `components/{TodayScreen,SchedulesScreen,TasksScreen}.tsx` |
+
+**Pemeriksaan (2026-12-26, Windows):** `npm test` **191/191 lulus** (41 suite, exit 0);
+`npx tsc --noEmit` **exit 0**; `npx expo lint` **exit 0**; `npx expo export --platform android`
+**exit 0** (`entry-3a679a0ba7522c0b942f73446786c130.hbc`, 3,3 MB).
+**Belum diverifikasi:** animasi dan tampilan di perangkat/emulator, reduce motion sistem, TalkBack.
+Tidak ada APK yang dibangun.
+
+### 7.12 Pemilih tanggal & jam bottom sheet + kerangka sheet bersama (2026-12-26)
+
+**Ruang lingkup:** mengekstrak `BottomSheet` dari `SelectSheet` menjadi komponen bersama, lalu
+memakainya di `DateTimeField` native. Pemilih tanggal berupa kalender Indonesia mulai Senin
+(judul bulan/tahun, navigasi bulan sebelumnya/berikutnya, hari ini berbingkai, tanggal terpilih
+lingkaran) dan pemilih jam berupa dua kolom Jam/Menit 00–23/00–59 dengan pil terpilih, auto-scroll
+ke nilai aktif, dan tombol pil **Selesai**. Menutup lewat X, backdrop, atau Back membatalkan draft.
+**Tidak berubah:** skema database, CRUD, logika waktu/validasi, notifikasi, routing, dependency, dan
+perilaku input web (`DD/MM/YYYY`/`HH:mm`).
+
+| Perubahan | Bukti di kode |
+|---|---|
+| Kerangka bottom sheet bersama: handle, tombol tutup 48dp, backdrop, animasi, keyboard avoidance, safe area, tutup keyboard saat dibuka/ditutup | `components/BottomSheet.tsx`; `components/SelectSheet.tsx` memakai komponen ini |
+| Kalender tanggal Indonesia mulai Senin, 5–6 baris stabil, scroll saat layar pendek/font besar | `components/DateTimeField.tsx` (`buildMonthWeeks`, `DateSheetBody`) |
+| Pemilih jam dua kolom; tinggi baris mengikuti `fontScale`, daftar dapat menyusut, `initialScrollIndex` + `getItemLayout` | `components/DateTimeField.tsx` (`TimeColumn`, `TimeSheetBody`) |
+| Tombol **Selesai** menerapkan draft; X/backdrop/Back tidak mengubah nilai | `components/DateTimeField.tsx`; `components/BottomSheet.tsx` |
+| Modul `@react-native-community/datetimepicker` tidak lagi dipanggil UI, tetapi tetap ada di dependency | `components/DateTimeField.tsx`, `package.json` |
+
+**Pemeriksaan (2026-12-26, Windows):** `npm test` **191/191 lulus** (41 suite, exit 0);
+`npx tsc --noEmit` **exit 0**; `npx expo lint` **exit 0**; `npx expo export --platform android`
+**exit 0** (`entry-51d10dcec9c4cf96904bfaec2cab2d9a.hbc`, 3,3 MB).
+**Belum diverifikasi:** tampilan/perilaku sheet di perangkat/emulator, mode gelap, font besar dan layar
+sempit nyata, tombol Back Android, TalkBack, reduce motion sistem, serta input web di browser nyata.
+Tidak ada APK yang dibangun pada tahap ini.
+
+### 7.13 Menghilangkan kedipan daftar tugas saat toggle (2026-12-26)
+
+**Penyebab yang ditemukan (sebelum perbaikan):**
+- `hooks/useFocusQuery.ts:65-68` — `reload()` selalu mengubah state ke `loading`, padahal dipanggil
+  `TaskManageRow` setelah toggle (`components/TasksScreen.tsx:82`, `:114`). Akibatnya `tasks` menjadi
+  kosong, `sections` kosong, seluruh baris unmount lalu mount ulang.
+- `hooks/useTodayData.ts:117-120` — `reload()` juga memaksa `loading`, sehingga tombol "Coba lagi"
+  memunculkan skeleton lagi; focus reload sendiri tidak mengubah status.
+- Animasi `Reveal` bisa terulang karena baris di-mount ulang saat `loading`; `useInitialReveal` juga
+  membatalkan timer konsumsi saat `ready` sempat berubah.
+- Key item sudah berbasis ID (`TasksScreen.tsx:50`, `:112`; `TodayScreen.tsx:43`) dan komponen kartu
+  sudah didefinisikan di level modul, jadi keduanya bukan penyebab.
+
+**Perubahan:**
+- `lib/queryState.ts` baru: reducer status query (`loading` hanya state awal; event `reload` mempertahankan
+  state/data lama). `useFocusQuery` dan `useTodayData` memakai reducer ini.
+- `components/TasksScreen.tsx`: centang optimistis lokal; saat simpan gagal nilai kembali dan pesan error
+  baris tetap muncul; setelah sukses reload diam-diam; kartu pindah bagian dianimasikan dengan
+  `animateLayoutChange` yang dijalankan tepat sebelum data baru diterapkan.
+- `components/Motion.tsx`: helper `animateLayoutChange` (LayoutAnimation, opacity/easeInEaseOut) dan
+  `useInitialReveal`/`Reveal` mengunci animasi masuk agar hanya berjalan sekali.
+- `tests/lib/queryState.test.mjs` baru: memastikan reload setelah toggle tidak mengembalikan status
+  `loading` (skeleton) dan data lama tetap tampil.
+
+**Tidak berubah:** skema database, query, aturan bisnis, dependency, dan desain visual.
+
+**Pemeriksaan (2026-12-26, Windows):** `npm test` **194/194 lulus** (42 suite, exit 0);
+`npx tsc --noEmit` **exit 0**; `npx expo lint` **exit 0**; `npx expo export --platform android`
+**exit 0** (`entry-86a9b7e9ba8e4a70c24ee6c79184837f.hbc`, 3,3 MB).
+**Belum diverifikasi:** transisi LayoutAnimation dan perilaku centang/rollback di perangkat nyata
+(termasuk mode gelap, font besar, TalkBack, reduce motion). Tidak ada APK yang dibangun pada tahap ini.
+
+### 7.14 Jadwal/mata kuliah baru tidak tampil setelah simpan (2026-12-26)
+
+**Penyebab yang ditemukan:** `components/SchedulesScreen.tsx:47` menginisialisasi `selectedDay` dengan
+hari ini dan tidak pernah mengubahnya saat kembali dari form. Bila jadwal disimpan untuk hari lain,
+data sudah tersimpan dan reload fokus berjalan, tetapi daftar tetap memfilter hari lama sehingga jadwal
+baru tidak terlihat. `ScheduleFormScreen` juga hanya memanggil `router.back()` tanpa memberi tahu hari
+yang disimpan (`components/ScheduleFormScreen.tsx:319`).
+
+**Perubahan:**
+- `lib/scheduleDay.ts` baru: menyimpan sementara hari jadwal yang berhasil disimpan (0�?"6) dan
+  mengonsumsinya sekali; nilai tidak valid diabaikan.
+- `components/ScheduleFormScreen.tsx`: setelah `createSchedule`/`updateSchedule` berhasil, memanggil
+  `rememberScheduleDay(input.dayOfWeek)` sebelum `router.back()`; jalur gagal tidak mengubah hari.
+- `components/SchedulesScreen.tsx`: `useFocusEffect` mengonsumsi hari tersimpan saat layar kembali fokus,
+  menghentikan animasi reveal, dan memilih hari tersebut.
+- `tests/lib/scheduleDay.test.mjs` baru: 3 test untuk konsumsi sekali, nilai kosong, dan hari tidak valid.
+
+**Tidak berubah:** skema database, query, aturan bisnis, desain, dependency, dan alur hapus jadwal.
+
+**Pemeriksaan (2026-12-26, Windows):** `npm test` **197/197 lulus** (43 suite, exit 0);
+`npx tsc --noEmit` **exit 0**; `npx expo lint` **exit 0**; `npx expo export --platform android`
+**exit 0** (`entry-1755328e49e7e8565bce019f0594520a.hbc`, 3,3 MB).
+**Belum diverifikasi:** alur simpan-kembali-tampil di perangkat/emulator nyata untuk tambah, edit
+(pindah hari), hapus, mata kuliah baru, dan hari kosong; tidak ada APK yang dibangun pada tahap ini.
+
 ---
 
 ## 9. Status konfigurasi EAS (audit Fase 3)
@@ -623,7 +737,7 @@ proyek baru sebagai jalan pintas.
 
 | Profil | Isi | Kegunaan | Penilaian |
 |---|---|---|---|
-| `development` | `developmentClient: true`, `distribution: internal`, `android.buildType: apk` | Dev build untuk menguji modul native (picker, notifikasi) + dev server | **Sesuai** |
+| `development` | `developmentClient: true`, `distribution: internal`, `android.buildType: apk` | Dev build untuk menguji modul native (notifikasi) + dev server; picker tanggal/jam kini bottom sheet JS | **Sesuai** |
 | `preview` | `distribution: internal`, `android.buildType: apk` | **APK Release Candidate** yang bisa langsung dipasang (target awal) | **Sesuai** |
 | `production` | `autoIncrement: false`, `android.buildType: app-bundle` | AAB untuk Play Store (belum dibutuhkan) | **Sesuai** untuk nanti |
 | `submit.production` | `{}` | Kerangka submit; belum ada kredensial Play Store | Wajar — tidak dipakai di fase ini |
@@ -651,10 +765,10 @@ Urutan yang disarankan — jangan melompati butir 1–2 karena semuanya bergantu
 | 6 | Jalankan §5L (performa, jumlah data nyata) | #2 | **Belum** |
 | 7 | Jalankan §5M (kegagalan channel F2A-1 + build tanpa modul D6) — menentukan apakah keputusan channel harus diubah | #4 | **Belum** |
 | 8 | Perbaiki temuan dari #3–#7, lalu perbarui `IMPLEMENTATION_STATUS.md` §3, §5, §6 | #3–#7 | **Belum** |
-| 9 | Putuskan nasib risiko terbuka: K1/FR-B7 (ganti nama mata kuliah), K8 (picker iOS), K10 (notifikasi deadline), F2-2 (uji UI) | — | **Terbuka** |
+| 9 | Putuskan nasib risiko terbuka: K1/FR-B7 (ganti nama mata kuliah), K10 (notifikasi deadline), F2-2 (uji UI) | — | **Terbuka** |
 | 10 | Uji migrasi pada **salinan** database dari perangkat yang sudah memakai versi lama (menutup §6 no. 9) | #3 | **Belum** |
 | 11 | Tinjau ikon/splash final dan nomor versi sebelum RC berikutnya | — | **Belum** |
-| 12 | Commit + push perubahan UI Polish 2026-12-26 yang belum di-commit — **hanya setelah Anda setujui** | persetujuan Anda | **Ditahan** |
+| 12 | Commit + push perubahan UI Polish, animasi, dan picker tanggal/jam 2026-12-26 yang sudah di-commit dan di-push ke `main` (2026-12-26) | persetujuan Anda | **Selesai** |
 
 Yang **bukan** bagian dari RC ini: publikasi Play Store, `eas submit` ke produksi, build iOS, layar kelola
 mata kuliah (FR-B7), dan notifikasi deadline tugas (K10).

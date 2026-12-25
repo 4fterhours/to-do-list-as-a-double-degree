@@ -1,29 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
 import { type ReactNode, useState } from 'react';
 import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   type LayoutChangeEvent,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   geometry,
-  overlay,
-  radius,
   todayFontFamily,
+  todaySheet,
   todaySpacing,
   todayTypography,
 } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
+import { BottomSheet } from './BottomSheet';
 import { FormRow } from './FormCard';
+import { PressableScale } from './Motion';
 
 export type SheetOption = {
   value: string | null;
@@ -62,11 +57,6 @@ export function SelectRow({
   const today = colors.today;
   const [open, setOpen] = useState(false);
   const hasValue = value.length > 0;
-  const closeSheet = () => {
-    Keyboard.dismiss();
-    setOpen(false);
-  };
-  const footerContent = typeof footer === 'function' ? footer(closeSheet) : footer;
 
   return (
     <>
@@ -89,25 +79,32 @@ export function SelectRow({
         </View>
       </FormRow>
 
-      <BottomSheet visible={open} title={sheetTitle} onClose={closeSheet}>
-        <ScrollView
-          style={styles.optionsScroll}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {options.map((option) => (
-            <SheetOptionRow
-              key={option.value ?? 'none'}
-              label={option.label}
-              selected={option.value === selected}
-              onPress={() => {
-                onSelect(option.value);
-                closeSheet();
-              }}
-            />
-          ))}
-        </ScrollView>
-        {footerContent}
+      <BottomSheet visible={open} title={sheetTitle} onClose={() => setOpen(false)}>
+        {(close) => (
+          <>
+            <ScrollView
+              style={styles.optionsScroll}
+              contentContainerStyle={styles.optionsContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {options.map((option) => (
+                <SheetOptionRow
+                  key={option.value ?? 'none'}
+                  label={option.label}
+                  selected={option.value === selected}
+                  onPress={() => {
+                    onSelect(option.value);
+                    close();
+                  }}
+                />
+              ))}
+            </ScrollView>
+            {footer ? (
+              <View style={styles.footer}>{typeof footer === 'function' ? footer(close) : footer}</View>
+            ) : null}
+          </>
+        )}
       </BottomSheet>
     </>
   );
@@ -127,119 +124,45 @@ export function SheetOptionRow({
   const today = colors.today;
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
+      pressedOpacity={0.85}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.option, { opacity: pressed ? 0.7 : 1 }]}
+      style={[
+        styles.option,
+        { backgroundColor: selected ? today.buttonBackground : today.background },
+      ]}
     >
       <Text
         style={[
           styles.optionLabel,
-          { color: today.textPrimary, fontFamily: selected ? todayFontFamily.semiBold : todayFontFamily.medium },
+          {
+            color: selected ? today.buttonIcon : today.textPrimary,
+            fontFamily: selected ? todayFontFamily.semiBold : todayFontFamily.medium,
+          },
         ]}
       >
         {label}
       </Text>
       {selected ? (
-        <Ionicons name="checkmark" size={geometry.icon} color={today.textPrimary} />
+        <Ionicons name="checkmark" size={geometry.icon} color={today.buttonIcon} />
       ) : null}
-    </Pressable>
-  );
-}
-
-function BottomSheet({
-  visible,
-  title,
-  onClose,
-  children,
-}: {
-  visible: boolean;
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const { colors } = useTheme();
-  const today = colors.today;
-  const insets = useSafeAreaInsets();
-
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={styles.modalRoot}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <Pressable
-          style={styles.backdrop}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="Tutup pilihan"
-        />
-        <View
-          accessibilityViewIsModal
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: today.card,
-              paddingBottom: Math.max(insets.bottom, todaySpacing.sheetPadding),
-            },
-          ]}
-        >
-          <View style={styles.sheetHeader}>
-            <Text style={[styles.sheetTitle, { color: today.textPrimary }]}>{title}</Text>
-            <Pressable
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Tutup"
-              hitSlop={todaySpacing.cardGap}
-              style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-            >
-              <Ionicons name="close" size={geometry.icon} color={today.textMuted} />
-            </Pressable>
-          </View>
-          {children}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  modalRoot: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: overlay.scrim,
-  },
   optionsScroll: {
     flexGrow: 0,
     flexShrink: 1,
   },
-  sheet: {
-    maxHeight: '80%',
-    borderTopLeftRadius: radius.large,
-    borderTopRightRadius: radius.large,
-    paddingTop: todaySpacing.sheetPadding,
-    paddingHorizontal: todaySpacing.sheetPadding,
+  optionsContent: {
+    gap: todaySheet.optionGap,
   },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: todaySpacing.cardGap,
-    marginBottom: todaySpacing.cardInnerGap,
-  },
-  sheetTitle: {
-    ...todayTypography.sectionTitle,
-    fontFamily: todayFontFamily.bold,
-    flexShrink: 1,
+  footer: {
+    marginTop: todaySheet.optionGap,
   },
   trigger: {
     flexDirection: 'row',
@@ -260,6 +183,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     minHeight: todaySpacing.sheetOptionMinHeight,
     gap: todaySpacing.cardGap,
+    borderRadius: todaySheet.optionRadius,
+    paddingHorizontal: todaySpacing.cardPadding,
+    paddingVertical: todaySpacing.chipPaddingY,
   },
   optionLabel: {
     ...todayTypography.input,

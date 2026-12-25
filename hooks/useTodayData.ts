@@ -14,12 +14,13 @@
 
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { getSchedulesForDay } from '../db/schedules';
 import { getPendingTasks } from '../db/tasks';
 import type { Schedule, Task } from '../db/types';
+import { initialQueryState, queryReducer, type QueryState } from '../lib/queryState';
 import { dateKey } from '../lib/time';
 
 /** Interval pembaruan jam. Cukup rapat untuk countdown per menit. */
@@ -30,10 +31,7 @@ export type TodayData = {
   tasks: Task[];
 };
 
-export type TodayDataState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; data: TodayData };
+export type TodayDataState = QueryState<TodayData>;
 
 export type UseTodayDataResult = {
   now: Date;
@@ -46,7 +44,7 @@ export function useTodayData(): UseTodayDataResult {
   const db = useSQLiteContext();
 
   const [now, setNow] = useState(() => new Date());
-  const [state, setState] = useState<TodayDataState>({ status: 'loading' });
+  const [state, dispatch] = useReducer(queryReducer<TodayData>, initialQueryState<TodayData>());
   const [reloadToken, setReloadToken] = useState(0);
 
   // Kunci tanggal lokal: berubah hanya saat pergantian hari.
@@ -67,13 +65,13 @@ export function useTodayData(): UseTodayDataResult {
         ]);
 
         if (!cancelled) {
-          setState({ status: 'ready', data: { schedules, tasks } });
+          dispatch({ type: 'loaded', data: { schedules, tasks } });
         }
       } catch (error) {
         console.error('[today] Gagal membaca data jadwal:', error);
         if (!cancelled) {
-          setState({
-            status: 'error',
+          dispatch({
+            type: 'failed',
             message: error instanceof Error ? error.message : 'Kesalahan tidak diketahui.',
           });
         }
@@ -115,7 +113,7 @@ export function useTodayData(): UseTodayDataResult {
   }, []);
 
   const reload = useCallback(() => {
-    setState({ status: 'loading' });
+    dispatch({ type: 'reload' });
     setReloadToken((token) => token + 1);
   }, []);
 

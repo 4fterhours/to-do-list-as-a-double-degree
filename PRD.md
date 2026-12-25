@@ -349,7 +349,7 @@ Urutan ini mengikat: tahap berikutnya tidak dimulai sebelum tahap sebelumnya dil
 | # | Hal | Dampak | Rencana |
 |---|---|---|---|
 | R1 | Belum ada pengujian di perangkat Android | Bug runtime (picker tanggal, safe area, font besar, notifikasi) belum diketahui | **Masih terbuka** — tahap 5: build EAS + checklist perangkat |
-| R2 | `@react-native-community/datetimepicker` adalah modul native baru | Dev client lama di HP tidak memuatnya | Butuh build EAS baru sebelum uji tanggal/jam |
+| R2 | ~~`@react-native-community/datetimepicker` adalah modul native baru~~ | — | **Ditutup 2026-12-26**: pemilih tanggal/jam native kini bottom sheet kustom JS (`DateTimeField` + `BottomSheet`), tidak lagi memakai modul ini; dependency masih terpasang dan dapat dihapus terpisah bila disetujui |
 | R3 | ~~Duplikat jadwal hanya ditolak constraint SQLite~~ | — | **Ditutup pada Tahap 5B**: ditolak di lapisan `db/` dengan pesan berbahasa Indonesia (AC-B10) |
 | R4 | Belum ada aksi ganti nama identitas mata kuliah | Untuk mengganti nama, pengguna memindahkan jadwal satu per satu dan nama lama tetap ada selama dipakai tugas | Ditutup oleh FR-B7 (P2) bila dibutuhkan |
 | R5 | ~~`ANDROID_TESTING.md` masih checklist "tanpa CRUD"~~ | — | **Ditutup pada Tahap 5B**: dokumen ditulis ulang untuk CRUD + skema v2 |

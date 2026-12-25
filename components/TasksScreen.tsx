@@ -2,12 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getAllTasks, setTaskCompleted } from '../db/tasks';
 import type { Task } from '../db/types';
 import { useFocusQuery } from '../hooks/useFocusQuery';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import {
   geometry,
   radius,
@@ -17,6 +18,7 @@ import {
 } from '../lib/tokens';
 import { formatDeadlineDate, getDeadlineState } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
+import { PressableScale, Reveal, animateLayoutChange, useInitialReveal } from './Motion';
 import { ScreenHeader } from './ScreenHeader';
 
 type Section = {
@@ -30,12 +32,17 @@ export function TasksScreen() {
   const router = useRouter();
   const { state, reload } = useFocusQuery(getAllTasks);
   const [completedOpen, setCompletedOpen] = useState(false);
+  const { reveal } = useInitialReveal(state.status === 'ready');
 
   const tasks = state.status === 'ready' ? state.data : [];
   const pending = tasks.filter((task) => !task.isCompleted);
   const completed = tasks.filter((task) => task.isCompleted);
 
   const sections: Section[] = pending.length > 0 ? [{ title: 'Belum selesai', data: pending }] : [];
+
+  const handleChanged = (animate: boolean) => {
+    reload({ beforeApply: animate ? animateLayoutChange : undefined });
+  };
 
   return (
     <SafeAreaView
@@ -73,21 +80,24 @@ export function TasksScreen() {
           </Text>
         )}
         renderItem={({ item, index, section }) => (
-          <TaskManageRow
-            task={item}
-            onChanged={reload}
-            isLast={index === section.data.length - 1}
-          />
+          <Reveal index={index} animate={reveal}>
+            <TaskManageRow
+              task={item}
+              onChanged={handleChanged}
+              isLast={index === section.data.length - 1}
+            />
+          </Reveal>
         )}
         ListFooterComponent={
           state.status === 'ready' && completed.length > 0 ? (
             <View style={styles.completedBlock}>
-              <Pressable
+              <PressableScale
                 onPress={() => setCompletedOpen((open) => !open)}
+                pressedOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: completedOpen }}
                 accessibilityLabel={`Selesai (${completed.length})`}
-                style={({ pressed }) => [styles.completedToggle, { opacity: pressed ? 0.7 : 1 }]}
+                style={styles.completedToggle}
               >
                 <Text style={[styles.completedTitle, { color: today.textPrimary }]}>
                   Selesai ({completed.length})
@@ -97,7 +107,7 @@ export function TasksScreen() {
                   size={geometry.icon}
                   color={today.textMuted}
                 />
-              </Pressable>
+              </PressableScale>
 
               {completedOpen ? (
                 <View style={styles.completedList}>
@@ -105,7 +115,7 @@ export function TasksScreen() {
                     <TaskManageRow
                       key={task.id}
                       task={task}
-                      onChanged={reload}
+                      onChanged={handleChanged}
                       isLast={index === completed.length - 1}
                     />
                   ))}
@@ -137,30 +147,57 @@ function TaskManageRow({
   isLast,
 }: {
   task: Task;
-  onChanged: () => void;
+  onChanged: (animate: boolean) => void;
   isLast: boolean;
 }) {
   const { colors } = useTheme();
   const today = colors.today;
   const db = useSQLiteContext();
   const router = useRouter();
+  const reduced = useReducedMotion();
+  const [checkboxScale] = useState(() => new Animated.Value(1));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [optimistic, setOptimistic] = useState<boolean | null>(null);
+  const completed = optimistic ?? task.isCompleted;
 
   const now = new Date();
   const deadline = getDeadlineState(task.deadlineAt, now);
   const course = task.courseName ?? 'Tugas mandiri';
   const date = formatDeadlineDate(task.deadlineAt, now);
-  const statusLabel = task.isCompleted ? 'Selesai' : deadline.label;
+  const statusLabel = completed ? 'Selesai' : deadline.label;
+
+  const popCheckbox = () => {
+    if (task.isCompleted || reduced !== false) return;
+    checkboxScale.stopAnimation();
+    Animated.sequence([
+      Animated.timing(checkboxScale, {
+        toValue: 1.15,
+        duration: 90,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.spring(checkboxScale, {
+        toValue: 1,
+        speed: 18,
+        bounciness: 6,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
 
   const toggle = async () => {
+    const nextCompleted = !task.isCompleted;
+    popCheckbox();
     setBusy(true);
     setError(null);
+    setOptimistic(nextCompleted);
     try {
-      await setTaskCompleted(db, task.id, !task.isCompleted);
-      onChanged();
+      await setTaskCompleted(db, task.id, nextCompleted);
+      onChanged(reduced === false);
     } catch (caught) {
       console.error('[tugas] Gagal mengubah status tugas:', caught);
+      setOptimistic(null);
       setError('Status tugas gagal disimpan. Coba lagi.');
     } finally {
       setBusy(false);
@@ -170,41 +207,43 @@ function TaskManageRow({
   return (
     <View style={[styles.row, { marginBottom: isLast ? 0 : todaySpacing.cardGap }]}>
       <View style={[styles.card, { backgroundColor: today.card }]}>
-        <Pressable
-          onPress={toggle}
-          disabled={busy}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: task.isCompleted, disabled: busy, busy }}
-          accessibilityLabel={
-            task.isCompleted ? `Buka kembali ${task.title}` : `Tandai selesai ${task.title}`
-          }
-          hitSlop={todaySpacing.cardGap}
-          style={({ pressed }) => [
-            styles.checkbox,
-            {
-              backgroundColor: task.isCompleted ? today.textMuted : today.background,
-              opacity: busy ? 0.5 : pressed ? 0.7 : 1,
-            },
-          ]}
-        >
-          {task.isCompleted ? (
-            <Ionicons name="checkmark" size={geometry.iconSmall} color={today.card} />
-          ) : null}
-        </Pressable>
+        <Animated.View style={{ transform: [{ scale: checkboxScale }] }}>
+          <PressableScale
+            onPress={toggle}
+            disabled={busy}
+            pressedOpacity={0.7}
+            disabledOpacity={0.5}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: completed, disabled: busy, busy }}
+            accessibilityLabel={
+              completed ? `Buka kembali ${task.title}` : `Tandai selesai ${task.title}`
+            }
+            hitSlop={todaySpacing.cardGap}
+            style={[
+              styles.checkbox,
+              { backgroundColor: completed ? today.textMuted : today.background },
+            ]}
+          >
+            {completed ? (
+              <Ionicons name="checkmark" size={geometry.iconSmall} color={today.card} />
+            ) : null}
+          </PressableScale>
+        </Animated.View>
 
-        <Pressable
+        <PressableScale
           onPress={() => router.push(`/tugas/${task.id}`)}
+          pressedOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={`${task.title}, ${course}, ${date}, ${statusLabel}. Ketuk untuk mengubah.`}
-          style={({ pressed }) => [styles.main, { opacity: pressed ? 0.7 : 1 }]}
+          style={styles.main}
         >
           <View style={styles.info}>
             <Text
               style={[
                 styles.title,
                 {
-                  color: task.isCompleted ? today.textMuted : today.textPrimary,
-                  textDecorationLine: task.isCompleted ? 'line-through' : 'none',
+                  color: completed ? today.textMuted : today.textPrimary,
+                  textDecorationLine: completed ? 'line-through' : 'none',
                 },
               ]}
             >
@@ -213,7 +252,7 @@ function TaskManageRow({
             <Text style={[styles.course, { color: today.textMuted }]}>{course}</Text>
           </View>
 
-          {task.isCompleted ? (
+          {completed ? (
             <Text style={[styles.deadlineText, { color: today.textMuted }]}>Selesai</Text>
           ) : (
             <View style={[styles.chip, { backgroundColor: today.accent }]}>
@@ -222,7 +261,7 @@ function TaskManageRow({
               </Text>
             </View>
           )}
-        </Pressable>
+        </PressableScale>
       </View>
 
       {error ? (
@@ -247,17 +286,15 @@ function ReadError({ message, onRetry }: { message: string; onRetry: () => void 
         Tugas belum dapat dimuat
       </Text>
       <Text style={[styles.emptyCaption, { color: today.textMuted }]}>{message}</Text>
-      <Pressable
+      <PressableScale
         onPress={onRetry}
+        pressedOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="Coba lagi memuat tugas"
-        style={({ pressed }) => [
-          styles.retry,
-          { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
-        ]}
+        style={[styles.retry, { backgroundColor: today.buttonBackground }]}
       >
         <Text style={[styles.retryText, { color: today.buttonIcon }]}>Coba lagi</Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

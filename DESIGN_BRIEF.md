@@ -237,9 +237,16 @@ Daftar Jadwal dan Tugas memakai baris datar dengan divider, bukan kartu berulang
 | Label & pesan galat field | `FormField` | `typography.caption`, `typographyExtras.captionStrong` (label), `colors.overdue.text` (galat), `accessibilityLiveRegion` |
 | Isian teks | `TextField` | `typography.body`, `radius.small`, `colors.surface`/`border`/`accent` (fokus)/`text.muted` |
 | Pilihan hari & mata kuliah | `ChipRow` | `geometry.touchTarget`, `radius.pill`, `colors.accent` (aktif), `surfaceSubtle` (pressed), wrap baris |
-| Tanggal & jam | `DateTimeField` (`@react-native-community/datetimepicker`) | sama seperti `TextField` + ikon `calendar-outline`/`time-outline`; di web memakai isian teks `DD/MM/YYYY` dan `HH:mm` karena picker native tidak tersedia |
+| Tanggal & jam | `DateTimeField` + `BottomSheet` | pemicu sama seperti `TextField` + ikon `calendar-outline`/`time-outline`; native membuka bottom sheet bersama: tanggal = kalender Indonesia mulai Senin (judul bulan/tahun, tombol bulan sebelumnya/berikutnya, hari ini berbingkai, terpilih lingkaran `buttonBackground`/`buttonIcon`), jam = dua kolom Jam/Menit 00–23/00–59 (pil terpilih, auto-scroll ke nilai aktif), tombol pil **Selesai** menerapkan; X/backdrop/Back membatalkan; token `todaySheet`, `todaySpacing`, `geometry`, `radius`; web tetap isian teks `DD/MM/YYYY` dan `HH:mm` |
 | Tombol aksi | `ButtonRow`, `PrimaryButton`, `DangerButton` | `geometry.touchTarget`, `radius.small`, `colors.accent`/`overdue.background`, state disabled |
 | Konfirmasi hapus | `ConfirmDialog` | `colors.surface`, `overlay.scrim`, `radius.card`, `spacing.lg`, `accent`/`overdue.text`, modal aksesibel |
+
+Sejak 2026-12-26 kerangka bottom sheet dipakai bersama oleh `SelectSheet` dan `DateTimeField`
+(`components/BottomSheet.tsx`): handle, tombol tutup 48dp, backdrop, animasi naik/turun, keyboard
+avoidance, dan safe area ada di satu tempat. Pemilih tanggal memakai grid 7 kolom responsif di dalam
+`ScrollView`; pemilih jam memakai tinggi baris yang mengikuti `fontScale`, area daftar dapat menyusut,
+dan kaki sheet berisi tombol pil **Selesai** yang selalu terlihat. Tanggal terpilih hanya diterapkan
+saat **Selesai** ditekan; menutup lewat X, backdrop, atau tombol Back tidak mengubah nilai.
 
 Aturan yang dijaga:
 

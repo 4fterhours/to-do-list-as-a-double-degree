@@ -89,9 +89,10 @@ npx expo lint         # lint
 
 Catatan menjalankan aplikasi:
 
-- **Expo Go cukup untuk memeriksa tampilan dan alur JS**, tetapi **tidak** memuat `expo-notifications`
-  maupun `@react-native-community/datetimepicker`. Untuk menguji pengingat dan picker tanggal perlu
-  **dev build EAS** (`--profile development`) atau APK `preview`.
+- **Expo Go cukup untuk memeriksa tampilan, alur JS, dan bottom sheet tanggal/jam** (picker tanggal/jam
+  kini berupa komponen JS, bukan modul native), tetapi **tidak** memuat `expo-notifications`. Untuk
+  menguji pengingat perlu **dev build EAS** (`--profile development`) atau APK `preview`.
+  `@react-native-community/datetimepicker` masih tercantum di dependency tetapi tidak lagi dipakai UI.
 - Bila modul notifikasi tidak ada di build, aplikasi **tidak crash**: status pengingat menjadi
   "tidak tersedia di build ini" dan CRUD jadwal tetap berjalan (D6).
 - **SQLite butuh modul native.** Di web, `expo-sqlite` memerlukan header COOP/COEP yang tidak dikirim

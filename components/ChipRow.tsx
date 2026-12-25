@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   radius,
@@ -7,6 +7,7 @@ import {
   todayTypography,
 } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
+import { PressableScale } from './Motion';
 
 /**
  * Chip pilihan (hari, mata kuliah): pill, membungkus ke baris berikutnya.
@@ -47,20 +48,18 @@ export function ChipRow({
       {options.map((option) => {
         const isSelected = option.value === selected;
         return (
-          <Pressable
+          <PressableScale
             key={option.value}
             onPress={() => onSelect(isSelected && allowDeselect ? null : option.value)}
+            pressedOpacity={0.7}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={option.label}
             hitSlop={compact ? undefined : todaySpacing.chipGap}
-            style={({ pressed }) => [
+            style={[
               styles.chip,
               compact ? styles.chipCompact : null,
-              {
-                backgroundColor: isSelected ? today.buttonBackground : today.card,
-                opacity: pressed ? 0.7 : 1,
-              },
+              { backgroundColor: isSelected ? today.buttonBackground : today.card },
             ]}
           >
             <Text
@@ -75,7 +74,7 @@ export function ChipRow({
             >
               {option.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

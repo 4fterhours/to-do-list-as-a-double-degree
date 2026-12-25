@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Schedule } from '../db/types';
@@ -16,6 +16,7 @@ import {
 } from '../lib/tokens';
 import { formatLongDate, getClassTiming, getRemainingClasses } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
+import { PressableScale, Reveal, useInitialReveal } from './Motion';
 import { NextClassCard } from './NextClassCard';
 import { TaskRow } from './TaskRow';
 
@@ -27,6 +28,7 @@ export function TodayScreen() {
   const { colors } = useTheme();
   const today = colors.today;
   const { now, state, reload } = useTodayData();
+  const { reveal } = useInitialReveal(state.status === 'ready');
 
   const contentStyle = {
     paddingTop: todaySpacing.screenTop,
@@ -39,12 +41,16 @@ export function TodayScreen() {
       <FlatList
         data={state.status === 'ready' ? state.data.tasks : []}
         keyExtractor={(task) => String(task.id)}
-        renderItem={({ item }) => <TaskRow task={item} now={now} />}
+        renderItem={({ item, index }) => (
+          <Reveal index={index} animate={reveal}>
+            <TaskRow task={item} now={now} />
+          </Reveal>
+        )}
         contentContainerStyle={contentStyle}
         ListHeaderComponent={
           <TodayHeader now={now} showTaskSection={state.status === 'ready'}>
             {state.status === 'ready' ? (
-              <ReadyContent schedules={state.data.schedules} now={now} />
+              <ReadyContent schedules={state.data.schedules} now={now} reveal={reveal} />
             ) : null}
             {state.status === 'loading' ? <ContentSkeleton /> : null}
             {state.status === 'error' ? (
@@ -77,17 +83,15 @@ function TodayHeader({
       <View style={styles.headerGroup}>
         <View style={styles.topBar}>
           <Text style={[styles.date, { color: today.textMuted }]}>{formatLongDate(now)}</Text>
-          <Pressable
+          <PressableScale
             onPress={() => router.push('/tugas/baru')}
+            pressedOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Tambah tugas"
-            style={({ pressed }) => [
-              styles.addButton,
-              { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
-            ]}
+            style={[styles.addButton, { backgroundColor: today.buttonBackground }]}
           >
             <Ionicons name="add" size={geometry.icon} color={today.buttonIcon} />
-          </Pressable>
+          </PressableScale>
         </View>
 
         <View>
@@ -123,20 +127,28 @@ function SectionHeader({
   return (
     <View style={styles.sectionHeader}>
       <Text style={[styles.sectionTitle, { color: today.textPrimary }]}>{title}</Text>
-      <Pressable
+      <PressableScale
         onPress={() => router.push(href)}
+        pressedOpacity={0.6}
         accessibilityRole="link"
         accessibilityLabel={linkLabel}
         hitSlop={todaySpacing.cardGap}
-        style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
       >
         <Text style={[styles.sectionLink, { color: today.textMuted }]}>{linkLabel}</Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
 
-function ReadyContent({ schedules, now }: { schedules: Schedule[]; now: Date }) {
+function ReadyContent({
+  schedules,
+  now,
+  reveal,
+}: {
+  schedules: Schedule[];
+  now: Date;
+  reveal: boolean;
+}) {
   const { colors } = useTheme();
   const today = colors.today;
   const remaining = getRemainingClasses(schedules, now);
@@ -150,14 +162,18 @@ function ReadyContent({ schedules, now }: { schedules: Schedule[]; now: Date }) 
 
   return (
     <View style={styles.sections}>
-      <NextClassCard schedule={nextClass} now={now} />
+      <Reveal index={0} animate={reveal}>
+        <NextClassCard schedule={nextClass} now={now} />
+      </Reveal>
 
       <View style={styles.section}>
         <SectionHeader title="Berikutnya" linkLabel="Semua jadwal" href="/jadwal" />
         {upcoming.length > 0 ? (
           <View style={styles.cardList}>
-            {upcoming.map((schedule) => (
-              <ScheduleCard key={schedule.id} schedule={schedule} />
+            {upcoming.map((schedule, index) => (
+              <Reveal key={schedule.id} index={index + 1} animate={reveal}>
+                <ScheduleCard schedule={schedule} />
+              </Reveal>
             ))}
           </View>
         ) : (
@@ -181,7 +197,9 @@ function ScheduleCard({ schedule }: { schedule: Schedule }) {
       accessible
       accessibilityLabel={`${schedule.startTime}, ${schedule.courseName}, ${room}`}
     >
-      <Text style={[styles.scheduleTime, { color: today.textPrimary }]}>{schedule.startTime}</Text>
+      <Text style={[styles.scheduleTime, { color: today.textPrimary }]} numberOfLines={1}>
+        {schedule.startTime}
+      </Text>
       <View style={styles.scheduleInfo}>
         <Text style={[styles.scheduleCourse, { color: today.textPrimary }]}>
           {schedule.courseName}
@@ -229,18 +247,16 @@ function ReadErrorMessage({ message, onRetry }: { message: string; onRetry: () =
 
       <Text style={[styles.errorDetail, { color: today.textMuted }]}>{message}</Text>
 
-      <Pressable
+      <PressableScale
         onPress={onRetry}
+        pressedOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="Coba lagi memuat jadwal"
-        style={({ pressed }) => [
-          styles.retryButton,
-          { backgroundColor: today.buttonBackground, opacity: pressed ? 0.7 : 1 },
-        ]}
+        style={[styles.retryButton, { backgroundColor: today.buttonBackground }]}
       >
         <Ionicons name="refresh-outline" size={geometry.iconSmall} color={today.buttonIcon} />
         <Text style={[styles.retryText, { color: today.buttonIcon }]}>Coba lagi</Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
@@ -338,7 +354,7 @@ const styles = StyleSheet.create({
     ...todayTypography.scheduleTime,
     ...tabularNumbers,
     fontFamily: todayFontFamily.bold,
-    width: todaySpacing.scheduleColumn,
+    minWidth: todaySpacing.scheduleColumn,
     flexShrink: 0,
   },
   scheduleInfo: {

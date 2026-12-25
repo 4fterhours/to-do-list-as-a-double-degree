@@ -1,5 +1,5 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import { type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 
 import {
   geometry,
@@ -9,6 +9,7 @@ import {
   todayTypography,
 } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
+import { PressableScale } from './Motion';
 
 /** Kartu putih berisi baris-baris input dengan pemisah tipis. */
 export function FormCard({ children }: { children: ReactNode }) {
@@ -62,14 +63,15 @@ export function FormRow({
   return (
     <View onLayout={onLayout}>
       {onPress ? (
-        <Pressable
+        <PressableScale
           onPress={onPress}
+          pressedOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? label}
-          style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+          style={styles.row}
         >
           {content}
-        </Pressable>
+        </PressableScale>
       ) : (
         <View style={styles.row}>{content}</View>
       )}
