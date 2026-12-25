@@ -1,7 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useRef, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { listCourses } from '../db/courses';
@@ -244,6 +253,13 @@ function ScheduleForm({
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [fieldY, setFieldY] = useState<Partial<Record<keyof ScheduleFormErrors, number>>>({});
+
+  const recordFieldY = (key: keyof ScheduleFormErrors, y: number) => {
+    setFieldY((current) => (current[key] === y ? current : { ...current, [key]: y }));
+  };
+
   const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
 
   const selectedCourse = courses.find((course) => course.id === selectedCourseId) ?? null;
@@ -277,6 +293,21 @@ function ScheduleForm({
     setSubmitError(null);
 
     if (hasErrors(nextErrors)) {
+      const order: (keyof ScheduleFormErrors)[] = [
+        'courseName',
+        'dayOfWeek',
+        'startTime',
+        'endTime',
+        'room',
+        'reminderMinutes',
+      ];
+      const firstKey = order.find((key) => nextErrors[key]);
+      const y = firstKey ? fieldY[firstKey] : undefined;
+      if (y !== undefined) {
+        requestAnimationFrame(() => {
+          scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing.md), animated: true });
+        });
+      }
       return;
     }
 
@@ -345,6 +376,7 @@ function ScheduleForm({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={{
             paddingHorizontal: horizontalPadding,
             paddingBottom: spacing.xxl,
@@ -365,6 +397,7 @@ function ScheduleForm({
                 : 'Mata kuliah yang sudah ada — identitasnya tetap sama'
             }
             error={effectiveIsNewCourse ? errors.courseName : undefined}
+            onLayout={(event) => recordFieldY('courseName', event.nativeEvent.layout.y)}
           >
             <View>
               {courses.length > 0 ? (
@@ -408,7 +441,11 @@ function ScheduleForm({
             </View>
           </FormField>
 
-          <FormField label="Hari" error={errors.dayOfWeek}>
+          <FormField
+            label="Hari"
+            error={errors.dayOfWeek}
+            onLayout={(event) => recordFieldY('dayOfWeek', event.nativeEvent.layout.y)}
+          >
             <ChipRow
               options={DAY_OPTIONS}
               selected={String(dayOfWeek)}
@@ -419,7 +456,11 @@ function ScheduleForm({
             />
           </FormField>
 
-          <FormField label="Jam mulai" error={errors.startTime}>
+          <FormField
+            label="Jam mulai"
+            error={errors.startTime}
+            onLayout={(event) => recordFieldY('startTime', event.nativeEvent.layout.y)}
+          >
             <TimeField
               value={startDate}
               onChange={setStartDate}
@@ -431,6 +472,7 @@ function ScheduleForm({
           <FormField
             label="Jam selesai"
             error={errors.endTime}
+            onLayout={(event) => recordFieldY('endTime', event.nativeEvent.layout.y)}
             hint={
               clockToMinutes(formatTimeInput(startDate)) ===
               clockToMinutes(formatTimeInput(endDate))
@@ -446,7 +488,12 @@ function ScheduleForm({
             />
           </FormField>
 
-          <FormField label="Ruang kelas" hint="Boleh dikosongkan bila belum diketahui" error={errors.room}>
+          <FormField
+            label="Ruang kelas"
+            hint="Boleh dikosongkan bila belum diketahui"
+            error={errors.room}
+            onLayout={(event) => recordFieldY('room', event.nativeEvent.layout.y)}
+          >
             <TextField
               value={room}
               onChangeText={setRoom}
@@ -462,6 +509,7 @@ function ScheduleForm({
             label="Menit pengingat"
             hint="0 berarti tepat saat kelas dimulai"
             error={errors.reminderMinutes}
+            onLayout={(event) => recordFieldY('reminderMinutes', event.nativeEvent.layout.y)}
           >
             <TextField
               value={reminder}
@@ -475,7 +523,12 @@ function ScheduleForm({
           </FormField>
 
           {submitError ? (
-            <Text style={[styles.submitError, { color: colors.overdue.text }]}>{submitError}</Text>
+            <Text
+              style={[styles.submitError, { color: colors.overdue.text }]}
+              accessibilityLiveRegion="polite"
+            >
+              {submitError}
+            </Text>
           ) : null}
 
           <ButtonRow>

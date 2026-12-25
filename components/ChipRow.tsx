@@ -1,13 +1,14 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 
 /**
  * Deretan pilihan berbentuk chip (hari dalam minggu, mata kuliah).
- * Bisa digulir horizontal bila pilihannya banyak. Tinggi chip mengikuti
- * touchTarget agar tetap nyaman disentuh, dan pilihan aktif ditandai warna
- * `accent` + teks terang — bukan hanya warna latar (label tetap terbaca).
+ * Pilihan membungkus ke baris berikutnya agar semua opsi terlihat tanpa
+ * geser horizontal tersembunyi. Tinggi chip mengikuti touchTarget 48 dp;
+ * pilihan aktif ditandai warna `accent` + accessibilityState selected, dan
+ * state pressed memberi umpan balik visual tanpa menggeser layout.
  */
 
 export type ChipOption = {
@@ -34,12 +35,7 @@ export function ChipRow({
   const { colors } = useTheme();
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.content}
-      accessibilityLabel={accessibilityLabel}
-    >
+    <View style={styles.content} accessibilityLabel={accessibilityLabel}>
       {options.map((option) => {
         const isSelected = option.value === selected;
         return (
@@ -49,10 +45,14 @@ export function ChipRow({
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={option.label}
-            style={[
+            style={({ pressed }) => [
               styles.chip,
               {
-                backgroundColor: isSelected ? colors.accent : colors.surface,
+                backgroundColor: isSelected
+                  ? colors.accent
+                  : pressed
+                    ? colors.surfaceSubtle
+                    : colors.surface,
                 borderColor: isSelected ? colors.accent : colors.border,
               },
             ]}
@@ -69,29 +69,28 @@ export function ChipRow({
           </Pressable>
         );
       })}
-      <View style={styles.trailingSpace} />
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
   },
   chip: {
     minHeight: geometry.touchTarget,
     justifyContent: 'center',
+    maxWidth: '100%',
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: geometry.borderWidth,
-    marginRight: spacing.xs,
   },
   label: {
     ...typography.caption,
     fontFamily,
-  },
-  trailingSpace: {
-    width: spacing.xxs,
+    flexShrink: 1,
   },
 });

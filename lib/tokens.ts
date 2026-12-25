@@ -78,6 +78,12 @@ export const geometry = { frameWidth: 393, frameHeight: 852, borderWidth: 1, div
 
 export const elevation = { card: 0, row: 0 } as const;
 
+/**
+ * Scrim untuk dialog konfirmasi. Sebelumnya literal rgba ditulis langsung di
+ * ConfirmDialog; dipisah ke token agar komponen tidak memuat nilai warna.
+ */
+export const overlay = { scrim: 'rgba(0, 0, 0, 0.45)' } as const;
+
 /* ------------------------------------------------------------------------- */
 /* Token tambahan (tidak ada di blok sumber — lihat DESIGN_BRIEF.md)         */
 /* ------------------------------------------------------------------------- */

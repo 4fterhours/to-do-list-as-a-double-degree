@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { Schedule } from '../db/types';
-import { fontFamily, geometry, radius, spacing, tabularNumbers, typography } from '../lib/tokens';
+import { breakpoint, fontFamily, geometry, radius, spacing, tabularNumbers, typography } from '../lib/tokens';
 import {
   ceilMinutes,
   clockToDisplay,
@@ -31,20 +31,22 @@ type Props = {
 
 export function NextClassCard({ schedule, now }: Props) {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < breakpoint.compactWidth;
 
   if (!schedule) {
     return (
       <View
         style={[
           styles.cardBase,
-          { backgroundColor: colors.class.background, borderColor: colors.class.border },
+          { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
         ]}
         accessible
         accessibilityLabel="Kelas hari ini selesai. Tidak ada jadwal lagi untuk hari ini."
       >
-        <Text style={[styles.overline, { color: colors.class.text }]}>Hari ini</Text>
-        <Text style={[styles.course, { color: colors.class.text }]}>Kelas hari ini selesai.</Text>
-        <Text style={[styles.emptyNote, { color: colors.class.text }]}>
+        <Text style={[styles.overline, { color: colors.text.secondary }]}>Hari ini</Text>
+        <Text style={[styles.course, { color: colors.text.primary }]}>Kelas hari ini selesai.</Text>
+        <Text style={[styles.emptyNote, { color: colors.text.secondary }]}>
           Jadwal berikutnya muncul sesuai hari kuliah.
         </Text>
       </View>
@@ -71,7 +73,7 @@ export function NextClassCard({ schedule, now }: Props) {
     <View
       style={[
         styles.cardBase,
-        styles.classCardMinHeight,
+        !isCompact ? styles.classCardMinHeight : null,
         { backgroundColor: colors.class.background, borderColor: colors.class.border },
       ]}
       accessible

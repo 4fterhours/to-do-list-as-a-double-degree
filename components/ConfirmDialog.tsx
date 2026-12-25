@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
+import { fontFamily, geometry, overlay, radius, spacing, typography } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 import { DangerButton, SecondaryButton } from './Buttons';
 
@@ -31,12 +31,28 @@ export function ConfirmDialog({
   const { colors } = useTheme();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!busy) onCancel();
+      }}
+    >
       <View style={styles.backdrop}>
-        {/* Ketuk latar menutup dialog. */}
-        <Pressable style={styles.backdropFill} onPress={onCancel} accessibilityLabel="Tutup dialog" />
+        {/* Ketuk latar menutup dialog; tidak bisa ditutup saat proses hapus berjalan. */}
+        <Pressable
+          style={styles.backdropFill}
+          onPress={onCancel}
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityLabel="Tutup dialog"
+        />
 
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          accessibilityViewIsModal
+        >
           <Text style={[styles.title, { color: colors.text.primary }]} accessibilityRole="header">
             {title}
           </Text>
@@ -47,6 +63,7 @@ export function ConfirmDialog({
             <DangerButton
               label={busy ? 'Menghapus…' : confirmLabel}
               onPress={onConfirm}
+              disabled={busy}
               accessibilityLabel={confirmLabel}
             />
           </View>
@@ -62,8 +79,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
-    // Latar gelap transparan hanya untuk dialog, bukan dekorasi layar.
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    // Scrim gelap transparan hanya untuk dialog, bukan dekorasi layar.
+    backgroundColor: overlay.scrim,
   },
   backdropFill: {
     position: 'absolute',

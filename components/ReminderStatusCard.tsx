@@ -97,6 +97,26 @@ export function ReminderStatusCard() {
   const isWarning = status.kind === 'blocked' || status.kind === 'error';
   const iconColor = isWarning ? colors.overdue.text : colors.text.secondary;
 
+  if (status.kind === 'active') {
+    return (
+      <View
+        style={styles.compact}
+        accessible
+        accessibilityLabel={`${presentation.title}. ${presentation.caption}`}
+      >
+        <Ionicons name={presentation.icon} size={geometry.icon} color={iconColor} />
+        <View style={styles.compactText}>
+          <Text style={[styles.title, { color: colors.text.primary }]}>
+            {presentation.title}
+          </Text>
+          <Text style={[styles.caption, { color: colors.text.secondary }]}>
+            {presentation.caption}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View
       style={[
@@ -151,6 +171,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.small,
     padding: spacing.md,
     marginTop: spacing.md,
+  },
+  compact: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  compactText: {
+    flex: 1,
   },
   heading: {
     flexDirection: 'row',

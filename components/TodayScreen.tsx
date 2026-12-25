@@ -49,7 +49,7 @@ export function TodayScreen() {
         renderItem={({ item }) => <TaskRow task={item} now={now} />}
         contentContainerStyle={contentStyle}
         ListHeaderComponent={
-          <TodayHeader now={now}>
+          <TodayHeader now={now} showTaskSection={state.status === 'ready'}>
             {state.status === 'ready' ? (
               <ReadyContent schedules={state.data.schedules} now={now} />
             ) : null}
@@ -70,7 +70,15 @@ export function TodayScreen() {
 /* Header                                                                     */
 /* ------------------------------------------------------------------------- */
 
-function TodayHeader({ now, children }: { now: Date; children: ReactNode }) {
+function TodayHeader({
+  now,
+  showTaskSection,
+  children,
+}: {
+  now: Date;
+  showTaskSection: boolean;
+  children: ReactNode;
+}) {
   const { colors } = useTheme();
 
   return (
@@ -85,11 +93,26 @@ function TodayHeader({ now, children }: { now: Date; children: ReactNode }) {
 
       <Text style={[styles.date, { color: colors.text.secondary }]}>{formatLongDate(now)}</Text>
 
-      <ManageLinks />
-
       <View style={styles.headerGap} />
 
       {children}
+
+      <View style={showTaskSection ? styles.manageAfterContent : styles.manageStandalone}>
+        <ManageLinks />
+      </View>
+
+      {showTaskSection ? (
+        <>
+          <View
+            style={[
+              styles.divider,
+              styles.sectionDivider,
+              { backgroundColor: colors.border },
+            ]}
+          />
+          <Text style={[styles.sectionTitle, { color: colors.text.primary }]}>Tugas</Text>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -122,14 +145,11 @@ function ManageLinks() {
           accessibilityLabel={`Kelola ${link.label.toLowerCase()}`}
           style={({ pressed }) => [
             styles.linkButton,
-            {
-              backgroundColor: pressed ? colors.surfaceSubtle : colors.surface,
-              borderColor: colors.border,
-            },
+            { backgroundColor: pressed ? colors.surfaceSubtle : 'transparent' },
           ]}
         >
           <Ionicons name={link.icon} size={geometry.iconSmall} color={colors.accent} />
-          <Text style={[styles.linkLabel, { color: colors.text.primary }]}>{link.label}</Text>
+          <Text style={[styles.linkLabel, { color: colors.accent }]}>{link.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -141,8 +161,6 @@ function ManageLinks() {
 /* ------------------------------------------------------------------------- */
 
 function ReadyContent({ schedules, now }: { schedules: Schedule[]; now: Date }) {
-  const { colors } = useTheme();
-
   // Kelas tersisa = sedang berlangsung + belum mulai (brief 11). Kartu memakai
   // elemen pertama karena daftar sudah urut jam mulai.
   const remaining = getRemainingClasses(schedules, now);
@@ -156,10 +174,6 @@ function ReadyContent({ schedules, now }: { schedules: Schedule[]; now: Date }) 
       <NextClassCard schedule={nextClass} now={now} />
 
       <RemainingClasses count={remaining.length} lastEndTime={lastEndTime} />
-
-      <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-      <Text style={[styles.sectionTitle, { color: colors.text.primary }]}>Tugas</Text>
     </View>
   );
 }
@@ -276,18 +290,23 @@ const styles = StyleSheet.create({
   headerGap: {
     height: spacing.lg,
   },
+  manageAfterContent: {
+    marginTop: spacing.xs,
+  },
+  manageStandalone: {
+    marginTop: spacing.lg,
+  },
   linkRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs,
-    marginTop: spacing.md,
+    marginLeft: -spacing.xs,
   },
   linkButton: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: geometry.touchTarget,
-    paddingHorizontal: spacing.md,
-    borderWidth: geometry.borderWidth,
+    paddingHorizontal: spacing.xs,
     borderRadius: radius.small,
     gap: spacing.xxs,
   },
@@ -298,6 +317,9 @@ const styles = StyleSheet.create({
   divider: {
     height: geometry.dividerWidth,
     width: '100%',
+  },
+  sectionDivider: {
+    marginTop: spacing.md,
   },
   sectionTitle: {
     ...typography.section,

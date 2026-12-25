@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 
 import { fontFamily, spacing, typography, typographyExtras } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
@@ -14,18 +14,22 @@ type Props = {
   label: string;
   hint?: string;
   error?: string;
+  onLayout?: (event: LayoutChangeEvent) => void;
   children: ReactNode;
 };
 
-export function FormField({ label, hint, error, children }: Props) {
+export function FormField({ label, hint, error, onLayout, children }: Props) {
   const { colors } = useTheme();
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} onLayout={onLayout}>
       <Text style={[styles.label, { color: colors.text.secondary }]}>{label}</Text>
       {children}
       {error ? (
-        <Text style={[styles.message, { color: colors.overdue.text }]} accessibilityLiveRegion="polite">
+        <Text
+          style={[styles.message, { color: colors.overdue.text }]}
+          accessibilityLiveRegion="polite"
+        >
           {error}
         </Text>
       ) : hint ? (

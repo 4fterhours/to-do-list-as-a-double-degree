@@ -11,7 +11,6 @@ import { useFocusQuery } from '../hooks/useFocusQuery';
 import { breakpoint, fontFamily, geometry, radius, spacing, typography } from '../lib/tokens';
 import { formatDeadlineDate, getDeadlineState } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
-import { PrimaryButton } from './Buttons';
 import { ScreenHeader } from './ScreenHeader';
 import { StatusLabel } from './StatusLabel';
 
@@ -56,6 +55,7 @@ export function TasksScreen() {
           paddingBottom: spacing.xxl,
         }}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={RowDivider}
         ListHeaderComponent={
           <View>
             <ScreenHeader
@@ -65,6 +65,10 @@ export function TasksScreen() {
                   ? `${pending.length} belum selesai · ${completed.length} selesai`
                   : 'Memuat tugas…'
               }
+              actionLabel="Tambah"
+              actionIcon="add"
+              actionAccessibilityLabel="Tambah tugas"
+              onAction={() => router.push('/tugas/baru')}
             />
             {state.status === 'error' ? (
               <ReadError message={state.message} onRetry={reload} />
@@ -89,15 +93,6 @@ export function TasksScreen() {
             </View>
           ) : undefined
         }
-        ListFooterComponent={
-          <View style={styles.footer}>
-            <PrimaryButton
-              label="Tambah tugas"
-              icon="add"
-              onPress={() => router.push('/tugas/baru')}
-            />
-          </View>
-        }
       />
     </SafeAreaView>
   );
@@ -108,46 +103,61 @@ function TaskManageRow({ task, onChanged }: { task: Task; onChanged: () => void 
   const db = useSQLiteContext();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const now = new Date();
   const deadline = getDeadlineState(task.deadlineAt, now);
+  const course = task.courseName ?? 'Tugas mandiri';
+  const date = formatDeadlineDate(task.deadlineAt, now);
+  const statusLabel = task.isCompleted ? 'Selesai' : deadline.label;
 
   const toggle = async () => {
     setBusy(true);
+    setError(null);
     try {
       await setTaskCompleted(db, task.id, !task.isCompleted);
       onChanged();
-    } catch (error) {
-      console.error('[tugas] Gagal mengubah status tugas:', error);
+    } catch (caught) {
+      console.error('[tugas] Gagal mengubah status tugas:', caught);
+      setError('Status tugas gagal disimpan. Coba lagi.');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <View style={[styles.row, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+    <View style={styles.row}>
       <Pressable
         onPress={() => router.push(`/tugas/${task.id}`)}
         accessibilityRole="button"
-        accessibilityLabel={`${task.title}. Ketuk untuk mengedit.`}
-        style={styles.rowText}
+        accessibilityLabel={`${task.title}, ${course}, ${date}, ${statusLabel}. Ketuk untuk mengubah.`}
+        style={({ pressed }) => [
+          styles.rowMain,
+          { backgroundColor: pressed ? colors.surfaceSubtle : 'transparent' },
+        ]}
       >
-        <Text style={[styles.courseName, { color: colors.text.secondary }]}>
-          {task.courseName ?? 'Tugas mandiri'}
-        </Text>
+        <View style={styles.metaRow}>
+          <Text style={[styles.courseName, { color: colors.text.secondary }]}>{course}</Text>
+          {task.isCompleted ? (
+            <StatusLabel tone="complete" label="Selesai" />
+          ) : (
+            <StatusLabel tone={deadline.tone} label={deadline.label} />
+          )}
+        </View>
+
         <Text style={[styles.title, { color: colors.text.primary }]}>{task.title}</Text>
-        <Text style={[styles.meta, { color: colors.text.secondary }]}>
-          {formatDeadlineDate(task.deadlineAt, now)}
-        </Text>
+
+        <View style={styles.dateRow}>
+          <Ionicons
+            name="calendar-outline"
+            size={geometry.iconSmall}
+            color={colors.text.secondary}
+          />
+          <Text style={[styles.meta, { color: colors.text.secondary }]}>{date}</Text>
+        </View>
       </Pressable>
 
       <View style={styles.rowActions}>
-        {task.isCompleted ? (
-          <StatusLabel tone="complete" label="Selesai" />
-        ) : (
-          <StatusLabel tone={deadline.tone} label={deadline.label} />
-        )}
-
         <Pressable
           onPress={toggle}
           disabled={busy}
@@ -155,6 +165,7 @@ function TaskManageRow({ task, onChanged }: { task: Task; onChanged: () => void 
           accessibilityLabel={
             task.isCompleted ? `Buka kembali ${task.title}` : `Tandai selesai ${task.title}`
           }
+          accessibilityState={{ disabled: busy, busy }}
           style={({ pressed }) => [
             styles.toggle,
             {
@@ -170,12 +181,26 @@ function TaskManageRow({ task, onChanged }: { task: Task; onChanged: () => void 
             color={colors.accent}
           />
           <Text style={[styles.toggleLabel, { color: colors.text.primary }]}>
-            {task.isCompleted ? 'Buka' : 'Selesai'}
+            {busy ? 'Menyimpan…' : task.isCompleted ? 'Buka kembali' : 'Tandai selesai'}
           </Text>
         </Pressable>
       </View>
+
+      {error ? (
+        <Text
+          style={[styles.rowError, { color: colors.overdue.text }]}
+          accessibilityLiveRegion="polite"
+        >
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
+}
+
+function RowDivider() {
+  const { colors } = useTheme();
+  return <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />;
 }
 
 function ReadError({ message, onRetry }: { message: string; onRetry: () => void }) {
@@ -191,7 +216,13 @@ function ReadError({ message, onRetry }: { message: string; onRetry: () => void 
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel="Coba lagi memuat tugas"
-        style={[styles.retry, { borderColor: colors.border }]}
+        style={({ pressed }) => [
+          styles.retry,
+          {
+            borderColor: colors.border,
+            backgroundColor: pressed ? colors.surfaceSubtle : 'transparent',
+          },
+        ]}
       >
         <Text style={[styles.retryText, { color: colors.accent }]}>Coba lagi</Text>
       </Pressable>
@@ -204,48 +235,64 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sectionTitle: {
-    ...typography.caption,
+    ...typography.label,
     fontFamily,
     textTransform: 'uppercase',
-    letterSpacing: typography.label.letterSpacing,
     marginTop: spacing.lg,
     marginBottom: spacing.xs,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    borderWidth: geometry.borderWidth,
-    borderRadius: radius.card,
-    padding: spacing.md,
-    marginBottom: spacing.xs,
+    paddingVertical: spacing.xs,
   },
-  rowText: {
-    flex: 1,
-    marginRight: spacing.sm,
+  rowMain: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
+    marginHorizontal: -spacing.xs,
+    borderRadius: radius.small,
+  },
+  rowDivider: {
+    height: geometry.dividerWidth,
+    width: '100%',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
   },
   courseName: {
     ...typography.caption,
     fontFamily,
+    flexShrink: 1,
+    flexGrow: 1,
   },
   title: {
     ...typography.taskTitle,
     fontFamily,
     marginTop: spacing.xxs,
   },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: spacing.xs,
+  },
   meta: {
     ...typography.caption,
     fontFamily,
-    marginTop: spacing.xxs,
+    marginLeft: spacing.xxs,
+    flexShrink: 1,
   },
   rowActions: {
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
+    paddingHorizontal: spacing.xs,
+    marginHorizontal: -spacing.xs,
+    paddingBottom: spacing.sm,
   },
   toggle: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: geometry.touchTarget,
-    marginTop: spacing.xxs,
-    paddingHorizontal: spacing.xs,
+    paddingHorizontal: spacing.sm,
     borderWidth: geometry.borderWidth,
     borderRadius: radius.small,
     gap: spacing.xxs,
@@ -254,8 +301,12 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontFamily,
   },
-  footer: {
-    marginTop: spacing.lg,
+  rowError: {
+    ...typography.caption,
+    fontFamily,
+    paddingHorizontal: spacing.xs,
+    marginHorizontal: -spacing.xs,
+    paddingBottom: spacing.sm,
   },
   empty: {
     paddingVertical: spacing.xl,

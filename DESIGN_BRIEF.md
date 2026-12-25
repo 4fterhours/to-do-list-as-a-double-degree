@@ -24,7 +24,7 @@ Pratinjau menampilkan light dan dark pada frame 393 × 852 dp. Kontrol review di
 
 ### 01 / Arah desain
 
-Tenang, personal, dan sedikit editorial. Latar netral hangat, tipografi sistem, dan satu aksen eukaliptus. Area hijau menandai kelas; amber hanya untuk deadline dekat dan merah hanya untuk terlambat. Tidak ada identitas merek baru. Titik pada judul mengikuti warna aksen, bukan logo.
+**Tenang Editorial — Warm Paper Ledger.** Tenang, personal, dan sedikit editorial. Latar netral hangat, tipografi sistem, dan satu aksen eukaliptus. Area hijau menandai kelas; amber hanya untuk deadline dekat dan merah hanya untuk terlambat. Tidak ada identitas merek baru. Titik pada judul mengikuti warna aksen, bukan logo. Satu kartu hero per layar, daftar datar dengan divider, tanpa gradient atau bayangan.
 
 ### 02 / Tujuan & hierarki
 
@@ -41,7 +41,7 @@ Font: Android sans-serif (Roboto sistem), iOS System (San Francisco), web -apple
 
 ### 05 / Spacing, radius & elevation
 
-`spacing.none` 0, `xxs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 32, `xxl` 40, `xxxl` 48. `radius.label` 6; `small` 8; `card` 20; `frame` 32 (hanya mockup); `pill` 999. `border.width` dan `divider.width` 1 dp. `elevation.card` 0 dan `elevation.row` 0, tanpa shadow. `geometry.icon` 20, `iconSmall` 16, `statusDot` 6, `touchTarget` 48, `statusBarHeight` 44, `statusSignal` 14, `statusWifi` 15, `statusBattery` 19, `summaryIconContainer` 40, `gestureWidth` 108, `gestureHeight` 4. Semua dp. Ringkasan icon container bukan tombol. Status bar dan gesture hanya simulasi perangkat. Divider penuh selebar konten. Tidak ada border atau elevasi di baris tugas.
+`spacing.none` 0, `xxs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 32, `xxl` 40, `xxxl` 48. `radius.label` 6; `small` 8; `card` 20 (dipakai untuk kartu hero dan dialog, bukan setiap baris daftar); `frame` 32 (hanya mockup); `pill` 999. `border.width` dan `divider.width` 1 dp. `elevation.card` 0 dan `elevation.row` 0, tanpa shadow. `geometry.icon` 20, `iconSmall` 16, `statusDot` 6, `touchTarget` 48, `statusBarHeight` 44, `statusSignal` 14, `statusWifi` 15, `statusBattery` 19, `summaryIconContainer` 40, `gestureWidth` 108, `gestureHeight` 4. Semua dp. Ringkasan icon container bukan tombol. Status bar dan gesture hanya simulasi perangkat. Divider penuh selebar konten. Tidak ada border atau elevasi di baris tugas.
 
 ### 06 / Mapping warna
 
@@ -61,7 +61,7 @@ Pada 393 dp padding 24; di bawah 360 dp padding 16. Lebar konten mengikuti layar
 
 ### 10 / State tambahan
 
-Tidak ada kelas: ganti isi kartu menjadi “Kelas hari ini selesai.” dan keterangan singkat, hilangkan waktu, ruang, dan countdown; ringkasan menjadi “Tidak ada kelas tersisa”. Kelas berlangsung: label “Sedang berlangsung”, footer “Selesai 11.40”; tanpa hitung mundur negatif. Tidak ada tugas: “Semua tugas sudah beres.” dan “Belum ada tugas yang perlu diselesaikan.” Terlambat: overdue, label “Terlambat 9 jam”, tanggal “Kemarin, 23.59”; tidak memakai warna amber. Judul panjang: tinggi otomatis dan scrolling; metadata tidak ditimpa. Loading data nyata: skeleton pada area isi tanpa mengubah header; kegagalan: pesan inline “Jadwal belum dapat dimuat” dan aksi “Coba lagi” hanya jika integrasi data tersedia.
+Tidak ada kelas: ganti isi kartu menjadi “Kelas hari ini selesai.” dan keterangan singkat, hilangkan waktu, ruang, dan countdown; gunakan permukaan netral `surfaceSubtle`/`border`, bukan warna kelas; ringkasan menjadi “Tidak ada kelas tersisa”. Kelas berlangsung: label “Sedang berlangsung”, footer “Selesai 11.40”; tanpa hitung mundur negatif. Tidak ada tugas: “Semua tugas sudah beres.” dan “Belum ada tugas yang perlu diselesaikan.” Terlambat: overdue, label “Terlambat 9 jam”, tanggal “Kemarin, 23.59”; tidak memakai warna amber. Judul panjang: tinggi otomatis dan scrolling; metadata tidak ditimpa. Loading data nyata: skeleton pada area isi tanpa mengubah header; kegagalan: pesan inline “Jadwal belum dapat dimuat” dan aksi “Coba lagi” hanya jika integrasi data tersedia.
 
 ### 11 / Logika waktu & data contoh
 
@@ -195,13 +195,14 @@ style={[styles.title, { color: colors.text.primary }]}
 
 ### Token tambahan di luar blok sumber
 
-Hanya tiga, semuanya berasal dari teks brief dan dibutuhkan kode:
+Empat token tambahan, semuanya berasal dari teks brief atau kebutuhan implementasi:
 
 | Token | Nilai | Alasan |
 |---|---|---|
 | `breakpoint.compactWidth` | 360 | §09: "di bawah 360 dp padding 16". Tidak ada di blok token, jadi didefinisikan sekali sebagai token. |
 | `tabularNumbers` | `{ fontVariant: ['tabular-nums'] }` | §04: "Angka waktu tabular-nums". Sengaja dipisah agar objek `typography` tetap identik dengan sumber. |
 | `typographyExtras.captionStrong` | `fontSize`/`lineHeight` dari `typography.caption` (13/20), `fontWeight: '600'` | §08: badge memakai "caption weight 600", sedangkan `typography.caption` di blok sumber berbobot 400. Ukuran dan line height **diwarisi** dari `typography.caption` (bukan ditulis ulang), jadi hanya weight yang ditambahkan dan tidak ada angka duplikat. |
+| `overlay.scrim` | `'rgba(0, 0, 0, 0.45)'` | Scrim dialog konfirmasi; dipisah ke token agar `ConfirmDialog` tidak memuat nilai warna literal. |
 
 Tidak ada token lain di luar blok sumber. Tidak ada hex, ukuran font, radius, atau jarak literal di komponen. Objek `typography` sengaja **tidak** diubah agar tetap identik dengan blok token di atas.
 
@@ -217,35 +218,41 @@ Tidak ada token lain di luar blok sumber. Tidak ada hex, ukuran font, radius, at
 - **Tanggal deadline:** `Hari ini, 23.59`, `Kemarin, 23.59`, `Besok, 23.59`, selain itu `28 Oktober, 23.59` (+ tahun bila beda tahun). Nama hari/bulan ditulis eksplisit di `lib/time.ts`, tidak memakai `Intl`, agar hasil sama di Hermes.
 - **Data:** nama mata kuliah pada baris tugas diambil dari `tasks.course_id` → `courses.name` (skema v2), dengan cadangan `schedules.course_name` untuk baris lama. Tugas tanpa relasi memakai fallback "Tugas mandiri".
 - **Waktu:** jam lokal perangkat; `now` diperbarui tiap 30 detik; data dibaca ulang saat app kembali aktif dan saat tanggal lokal berganti. Tidak ada waktu beku mockup.
-- **Kartu kosong tanpa tinggi minimum.** `geometry.heroMinimumHeight` (252 dp) hanya diterapkan bila kartu benar-benar memuat kelas — di sana tinggi minimum berguna agar footer countdown duduk di dasar kartu (brief 03). Pada state "Kelas hari ini selesai." (brief 10) kartu hanya berisi judul + satu keterangan, sehingga tinggi mengikuti isi; memaksakan 252 dp menyisakan ruang kosong besar tanpa informasi. Radius, border, dan padding tetap dari token yang sama.
+- **Kartu kosong tanpa tinggi minimum dan netral.** `geometry.heroMinimumHeight` (252 dp) hanya diterapkan bila kartu benar-benar memuat kelas dan layar tidak compact (< 360 dp); pada layar compact atau `fontScale` besar tinggi mengikuti isi agar daftar tugas lebih cepat terlihat. Pada state "Kelas hari ini selesai." (brief 10) kartu memakai `surfaceSubtle`/`border` netral, bukan warna kelas, karena tidak ada kelas yang ditampilkan. Radius, border, dan padding tetap dari token yang sama.
+- **Baris tugas aman untuk teks panjang.** `TaskRow` memakai baris meta mata kuliah + badge yang tidak mempersempit judul, judul tugas membungkus penuh, lalu baris tanggal. Tidak ada kartu, border, atau elevasi pada baris tugas.
+- **Tautan pengelolaan di bawah ringkasan.** `ManageLinks` (“Jadwal”, “Tugas”) tampil sebagai tautan teks berikon 48 dp setelah kartu kelas dan ringkasan sisa kelas, sehingga informasi paling mendesak tetap di atas.
 
 ### Layar pengelolaan (Tahap 5)
 
-Layar Hari Ini tetap layar utama dan satu-satunya yang dibuka saat app dibuka. Tidak ada tab navigator (brief 12); pengelolaan dijangkau lewat **dua tombol teks di bawah tanggal** — "Jadwal" dan "Tugas" — memakai `Stack` biasa dengan tombol kembali.
+Layar Hari Ini tetap layar utama dan satu-satunya yang dibuka saat app dibuka. Tidak ada tab navigator (brief 12); pengelolaan dijangkau lewat **dua tautan teks di bawah ringkasan kelas** — "Jadwal" dan "Tugas" — memakai `Stack` biasa dengan tombol kembali.
+
+Daftar Jadwal dan Tugas memakai baris datar dengan divider, bukan kartu berulang; aksi **Tambah** berada di sisi kanan `ScreenHeader` agar selalu terjangkau tanpa menggulir ke akhir daftar. `ChipRow` membungkus ke baris berikutnya (bukan geser horizontal tersembunyi), dan field tanggal/jam memakai ikon picker + state pressed. Saat submit form gagal, layar menggulir ke field error pertama dan pesan error diumumkan ke pembaca layar.
 
 | Elemen | Komponen | Token yang dipakai |
 |---|---|---|
-| Tombol masuk pengelolaan | `TodayScreen` → `ManageLinks` | `geometry.touchTarget` (48 dp), `radius.small`, `spacing.md`/`xxs`, `colors.surface`/`surfaceSubtle`/`border`/`accent`, `geometry.iconSmall` |
-| Judul + tombol kembali | `ScreenHeader` | `typography.title`, `spacing.lg`, `touchTarget` |
-| Label & pesan galat field | `FormField` | `typography.caption`, `typographyExtras.captionStrong` (label), `colors.overdue.text` (galat) |
-| Isian teks | `TextField` | `typography.body`, `radius.small`, `colors.surface`/`border`/`text.muted` |
-| Pilihan hari & mata kuliah | `ChipRow` | `geometry.touchTarget`, `radius.small`, `colors.accent` (aktif) |
-| Tanggal & jam | `DateTimeField` (`@react-native-community/datetimepicker`) | sama seperti `TextField`; di web memakai isian teks `DD/MM/YYYY` dan `HH:mm` karena picker native tidak tersedia |
-| Tombol aksi | `ButtonRow`, `PrimaryButton`, `DangerButton` | `geometry.touchTarget`, `radius.small`, `colors.accent`/`overdue.background` |
-| Konfirmasi hapus | `ConfirmDialog` | `colors.surface`, `radius.large`, `spacing.lg`, `accent`/`overdue.text` |
+| Tautan masuk pengelolaan | `TodayScreen` → `ManageLinks` | `geometry.touchTarget` (48 dp), `radius.small`, `spacing.xs`/`xxs`, `colors.accent`/`surfaceSubtle`, `geometry.iconSmall` |
+| Judul + tombol kembali + aksi kanan | `ScreenHeader` | `typography.section`/`caption`, `typographyExtras.captionStrong` (aksi), `geometry.touchTarget`, `geometry.icon`/`iconSmall`, `colors.accent` |
+| Label & pesan galat field | `FormField` | `typography.caption`, `typographyExtras.captionStrong` (label), `colors.overdue.text` (galat), `accessibilityLiveRegion` |
+| Isian teks | `TextField` | `typography.body`, `radius.small`, `colors.surface`/`border`/`accent` (fokus)/`text.muted` |
+| Pilihan hari & mata kuliah | `ChipRow` | `geometry.touchTarget`, `radius.pill`, `colors.accent` (aktif), `surfaceSubtle` (pressed), wrap baris |
+| Tanggal & jam | `DateTimeField` (`@react-native-community/datetimepicker`) | sama seperti `TextField` + ikon `calendar-outline`/`time-outline`; di web memakai isian teks `DD/MM/YYYY` dan `HH:mm` karena picker native tidak tersedia |
+| Tombol aksi | `ButtonRow`, `PrimaryButton`, `DangerButton` | `geometry.touchTarget`, `radius.small`, `colors.accent`/`overdue.background`, state disabled |
+| Konfirmasi hapus | `ConfirmDialog` | `colors.surface`, `overlay.scrim`, `radius.card`, `spacing.lg`, `accent`/`overdue.text`, modal aksesibel |
 
 Aturan yang dijaga:
 
-- **Riwayat tidak terhapus tanpa konfirmasi.** Hapus jadwal dan hapus tugas selalu melewati `ConfirmDialog` dengan nama data yang akan dihapus.
-- **Status selesai bukan sekadar warna.** Baris tugas selesai memakai ikon centang + teks coret, bukan hanya perubahan warna (brief 07/08).
+- **Riwayat tidak terhapus tanpa konfirmasi.** Hapus jadwal dan hapus tugas selalu melewati `ConfirmDialog` dengan nama data yang akan dihapus; tombol dikunci saat proses hapus berjalan.
+- **Status selesai bukan sekadar warna.** Baris tugas selesai memakai badge teks “Selesai” dan tombol “Buka kembali” berikon, bukan hanya perubahan warna (brief 07/08).
 - **Mata kuliah itu identitas, bukan satu sesi.** Pemilih mata kuliah di form tugas membaca tabel `courses`; satu mata kuliah dengan dua sesi mingguan tetap muncul satu kali.
 - **Tanggal & jam selalu waktu lokal perangkat**, disimpan sebagai epoch milidetik (`deadline_at`) dan sebagai teks `HH:mm` untuk jadwal mingguan.
-- **Pesan galat di dua tingkat**: per field (validasi) dan di atas tombol simpan (kegagalan SQLite), tanpa menghilangkan isian pengguna.
+- **Pesan galat di dua tingkat**: per field (validasi, dengan scroll ke error pertama) dan di atas tombol simpan (kegagalan SQLite/toggle), tanpa menghilangkan isian pengguna. Kegagalan tandai selesai di layar Tugas kini tampil sebagai pesan di baris terkait.
 
 ### Kartu status pengingat kelas (Tahap 6)
 
-Kartu kecil di atas daftar jadwal. Satu-satunya komponen visual yang ditambahkan setelah Tahap 5, dan
-**tidak** mengubah token apa pun: seluruh nilainya diambil dari token yang sudah ada.
+Status pengingat tampil di atas daftar jadwal. Saat **aktif** ia berupa baris ringkas tanpa border
+(ikon + judul + keterangan) agar tidak bersaing dengan daftar; saat butuh aksi atau perhatian
+(belum aktif, diblokir, error, tidak didukung, modul tidak tersedia) ia berupa kartu berbingkai
+dengan tombol. Seluruh nilainya diambil dari token yang sudah ada.
 
 | Elemen | Token yang dipakai |
 |---|---|
@@ -261,7 +268,8 @@ Aturan yang dijaga:
   modul tidak tersedia, dan gagal (dengan tombol coba lagi). Ini sejalan dengan aturan brief bahwa status
   tidak boleh dibawa oleh warna saja.
 - **Kartu tidak pernah menjadi elemen utama layar.** Ia berada di bawah judul dan di atas daftar jadwal,
-  dengan bobot visual lebih rendah daripada kartu kelas di layar Hari Ini.
+  dengan bobot visual lebih rendah daripada kartu kelas di layar Hari Ini; keadaan aktif memakai baris
+  ringkas alih-alih kartu penuh.
 - **`colors` dipilih per tema lewat `theme/useTheme.ts`**, bukan nilai tetap, sehingga dark mode mengikuti
   aturan yang sama dengan komponen lain.
 

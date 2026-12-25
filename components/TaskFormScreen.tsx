@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -9,6 +9,7 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -142,6 +143,13 @@ function TaskForm({
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [fieldY, setFieldY] = useState<Partial<Record<keyof TaskFormErrors, number>>>({});
+
+  const recordFieldY = (key: keyof TaskFormErrors, y: number) => {
+    setFieldY((current) => (current[key] === y ? current : { ...current, [key]: y }));
+  };
+
   const horizontalPadding = width < breakpoint.compactWidth ? spacing.md : spacing.lg;
 
   const courseOptions: CourseOption[] = availableCourses.map((course) => ({
@@ -155,6 +163,14 @@ function TaskForm({
     setSubmitError(null);
 
     if (hasErrors(nextErrors)) {
+      const order: (keyof TaskFormErrors)[] = ['title', 'deadlineAt'];
+      const firstKey = order.find((key) => nextErrors[key]);
+      const y = firstKey ? fieldY[firstKey] : undefined;
+      if (y !== undefined) {
+        requestAnimationFrame(() => {
+          scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing.md), animated: true });
+        });
+      }
       return;
     }
 
@@ -205,6 +221,7 @@ function TaskForm({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={{
             paddingHorizontal: horizontalPadding,
             paddingBottom: spacing.xxl,
@@ -217,7 +234,11 @@ function TaskForm({
             subtitle="Deadline memakai waktu lokal perangkat"
           />
 
-          <FormField label="Judul tugas" error={errors.title}>
+          <FormField
+            label="Judul tugas"
+            error={errors.title}
+            onLayout={(event) => recordFieldY('title', event.nativeEvent.layout.y)}
+          >
             <TextField
               value={title}
               onChangeText={setTitle}
@@ -229,7 +250,11 @@ function TaskForm({
             />
           </FormField>
 
-          <FormField label="Tanggal deadline" error={errors.deadlineAt}>
+          <FormField
+            label="Tanggal deadline"
+            error={errors.deadlineAt}
+            onLayout={(event) => recordFieldY('deadlineAt', event.nativeEvent.layout.y)}
+          >
             <DateField
               value={deadline}
               onChange={(next) =>
@@ -290,7 +315,12 @@ function TaskForm({
           </FormField>
 
           {submitError ? (
-            <Text style={[styles.submitError, { color: colors.overdue.text }]}>{submitError}</Text>
+            <Text
+              style={[styles.submitError, { color: colors.overdue.text }]}
+              accessibilityLiveRegion="polite"
+            >
+              {submitError}
+            </Text>
           ) : null}
 
           <ButtonRow>

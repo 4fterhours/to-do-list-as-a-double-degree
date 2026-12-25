@@ -86,6 +86,7 @@ export function DangerButton({
   label,
   onPress,
   icon,
+  disabled = false,
   accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useTheme();
@@ -93,14 +94,17 @@ export function DangerButton({
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.base,
         {
           backgroundColor: pressed ? colors.overdue.background : 'transparent',
           borderColor: colors.overdue.background,
           borderWidth: geometry.borderWidth,
+          opacity: disabled ? 0.5 : 1,
         },
       ]}
     >

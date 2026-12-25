@@ -5,10 +5,10 @@ Semua status di bawah berasal dari pemeriksaan file dan perintah yang dijalankan
 
 | | |
 |---|---|
-| Terakhir diperbarui | **2026-11-01** (Fase 3 — finalisasi dokumentasi & audit konfigurasi EAS) |
-| Tahap saat ini | **Fase 3 selesai, menunggu review.** Tahap 6 (notifikasi) di-commit pada `de16009`; perubahan Fase 1 + Fase 2 + Fase 2A + Fase 3 belum di-commit. Tidak ada build/APK. |
+| Terakhir diperbarui | **2026-12-25** (Redesign UI/UX — Tenang Editorial) |
+| Tahap saat ini | **Redesign UI/UX selesai di kode dan lolos pemeriksaan statis**; verifikasi visual/perangkat belum dilakukan. |
 | Kode terakhir diverifikasi | `npm test` **191/191** (41 suite) · `npx tsc --noEmit` 0 · `npx expo lint` 0 · `npx expo export --platform android` 0 |
-| Pengujian di perangkat | CRUD: dilaporkan lulus oleh pengguna di emulator Android 10 (**tidak diverifikasi dari workspace ini**). Notifikasi: **BELUM DIUJI** — perlu dev build baru yang memuat `expo-notifications`. |
+| Pengujian di perangkat | CRUD: dilaporkan lulus oleh pengguna di emulator Android 10 (**tidak diverifikasi dari workspace ini**). Notifikasi: **BELUM DIUJI** — perlu dev build baru yang memuat `expo-notifications`. Redesign UI: **BELUM DIVERIFIKASI VISUAL** di perangkat. |
 
 Legenda status:
 
@@ -469,6 +469,38 @@ Pemeriksaan kepatuhan token pada Fase 3 (pendukung D16):
    `typographyExtras`) memang ada di `lib/tokens.ts` (`breakpoint`, `tabularNumbers`, `typographyExtras`).
 
 Karena hasilnya identik, **tidak ada** nilai token yang diubah — sesuai batasan Fase 3.
+
+### 7.8 Redesign UI/UX — Tenang Editorial (2026-12-25)
+
+**Ruang lingkup:** seluruh layar yang sudah ada (Hari Ini, Jadwal, Tugas, form jadwal/tugas, komponen bersama).
+**Tidak berubah:** skema SQLite, migrasi/seed, CRUD, notifikasi lokal, routing, dependency, dan fitur produk.
+FR-B7 (kelola/ganti nama mata kuliah) dan K10 (notifikasi deadline) tetap **tidak diimplementasikan**.
+
+| Perubahan | Bukti di kode |
+|---|---|
+| Hari Ini: hero kelas mendahului tautan pengelolaan; tautan menjadi aksi teks berikon 48 dp di bawah ringkasan sisa kelas; kartu kosong memakai permukaan netral | `components/TodayScreen.tsx`, `components/NextClassCard.tsx` |
+| Kartu hero tidak memaksa tinggi 252 dp pada layar compact (< 360 dp); daftar tugas lebih cepat terlihat | `components/NextClassCard.tsx` |
+| Baris tugas lebih aman untuk judul panjang/font besar: meta + badge bisa wrap, judul penuh, tanggal terpisah | `components/TaskRow.tsx` |
+| Daftar Jadwal dan Tugas menjadi baris datar + divider; aksi **Tambah** pindah ke header (bukan footer daftar) | `components/SchedulesScreen.tsx`, `components/TasksScreen.tsx`, `components/ScreenHeader.tsx` |
+| Chip hari/mata kuliah membungkus ke baris berikutnya; state pressed dan selected dipertahankan | `components/ChipRow.tsx` |
+| Feedback kegagalan tandai selesai, label tombol sibuk, dan state pressed pada baris/retry | `components/TasksScreen.tsx`, `components/SchedulesScreen.tsx` |
+| Form menggulir ke field error pertama; pesan submit/error diumumkan; field tanggal/jam punya ikon picker + pressed; TextField punya border fokus | `components/ScheduleFormScreen.tsx`, `components/TaskFormScreen.tsx`, `components/FormField.tsx`, `components/DateTimeField.tsx`, `components/TextField.tsx` |
+| Dialog hapus memakai token `overlay.scrim`, modal aksesibel, tombol terkunci saat sibuk; `DangerButton` mendukung disabled | `components/ConfirmDialog.tsx`, `components/Buttons.tsx` |
+| Status pengingat aktif diringkas menjadi baris; kartu penuh hanya saat butuh aksi/perhatian | `components/ReminderStatusCard.tsx` |
+| Token tambahan `overlay.scrim` dan sinkronisasi aturan implementasi di brief | `lib/tokens.ts`, `DESIGN_BRIEF.md` |
+
+**Pemeriksaan yang dijalankan (2026-12-25, workspace Windows):**
+
+| # | Pemeriksaan | Perintah | Hasil |
+|---|---|---|---|
+| 1 | Test suite permanen | `npm test` | **191/191 lulus**, 41 suite, exit 0 |
+| 2 | TypeScript | `npx tsc --noEmit` | **exit 0**, tanpa keluaran |
+| 3 | Lint | `npx expo lint` | **exit 0**, 0 error 0 warning |
+| 4 | Bundling Android | `npx expo export --platform android` | **exit 0** — `entry-1e1f5cf89a26c0331e82c44c02ff0d1e.hbc` (3,3 MB) |
+
+**Belum diverifikasi:** render visual di perangkat/emulator Android (light/dark, `fontScale` besar, layar < 360 dp,
+tablet, TalkBack, animasi scroll ke error, dialog modal), build APK/EAS baru, dan uji komponen UI otomatis
+(komponen `.tsx` belum tercakup `npm test`). Tidak ada APK yang dibangun pada tahap ini.
 
 ---
 

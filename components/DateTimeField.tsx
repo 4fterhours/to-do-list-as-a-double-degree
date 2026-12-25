@@ -1,4 +1,5 @@
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -85,12 +86,14 @@ function FieldShell({
   accessibilityLabel,
   valueText,
   onPress,
+  icon,
 }: {
   children?: React.ReactNode;
   invalid?: boolean;
   accessibilityLabel: string;
   valueText: string;
   onPress: () => void;
+  icon: keyof typeof Ionicons.glyphMap;
 }) {
   const { colors } = useTheme();
 
@@ -99,15 +102,20 @@ function FieldShell({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${accessibilityLabel}: ${valueText}`}
-      style={[
+      style={({ pressed }) => [
         styles.shell,
         {
-          backgroundColor: colors.surface,
+          backgroundColor: pressed ? colors.surfaceSubtle : colors.surface,
           borderColor: invalid ? colors.overdue.text : colors.border,
         },
       ]}
     >
       {children ?? <Text style={[styles.value, { color: colors.text.primary }]}>{valueText}</Text>}
+      <Ionicons
+        name={icon}
+        size={geometry.iconSmall}
+        color={invalid ? colors.overdue.text : colors.text.secondary}
+      />
     </Pressable>
   );
 }
@@ -153,6 +161,7 @@ export function DateField({ value, onChange, invalid, accessibilityLabel }: Base
         accessibilityLabel={accessibilityLabel}
         valueText={formatDateInput(value)}
         onPress={() => setOpen(true)}
+        icon="calendar-outline"
       />
       {open ? (
         <DateTimePicker
@@ -208,6 +217,7 @@ export function TimeField({ value, onChange, invalid, accessibilityLabel }: Base
         accessibilityLabel={accessibilityLabel}
         valueText={formatTimeInput(value)}
         onPress={() => setOpen(true)}
+        icon="time-outline"
       />
       {open ? (
         <DateTimePicker
@@ -229,16 +239,20 @@ export function toClockText(date: Date): string {
 
 const styles = StyleSheet.create({
   shell: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     minHeight: geometry.touchTarget,
-    justifyContent: 'center',
     borderWidth: geometry.borderWidth,
     borderRadius: radius.small,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
+    gap: spacing.xs,
   },
   value: {
     ...typography.body,
     fontFamily,
+    flexShrink: 1,
   },
   webError: {
     ...typography.caption,

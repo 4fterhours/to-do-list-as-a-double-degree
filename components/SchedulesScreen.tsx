@@ -16,7 +16,6 @@ import {
 } from '../lib/tokens';
 import { formatTimeRange } from '../lib/time';
 import { useTheme } from '../theme/useTheme';
-import { PrimaryButton } from './Buttons';
 import { ReminderStatusCard } from './ReminderStatusCard';
 import { ScreenHeader } from './ScreenHeader';
 
@@ -62,15 +61,20 @@ export function SchedulesScreen() {
           paddingBottom: spacing.xxl,
         }}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={RowDivider}
         ListHeaderComponent={
           <View>
             <ScreenHeader
               title="Jadwal"
               subtitle={
                 state.status === 'ready'
-                  ? `${schedules.length} entri jadwal mingguan`
+                  ? `${schedules.length} jadwal mingguan`
                   : 'Memuat jadwal…'
               }
+              actionLabel="Tambah"
+              actionIcon="add"
+              actionAccessibilityLabel="Tambah jadwal"
+              onAction={() => router.push('/jadwal/baru')}
             />
             <ReminderStatusCard />
             {state.status === 'error' ? (
@@ -105,15 +109,6 @@ export function SchedulesScreen() {
             </View>
           ) : undefined
         }
-        ListFooterComponent={
-          <View style={styles.footer}>
-            <PrimaryButton
-              label="Tambah jadwal"
-              icon="add"
-              onPress={() => router.push('/jadwal/baru')}
-            />
-          </View>
-        }
       />
     </SafeAreaView>
   );
@@ -135,10 +130,7 @@ function ScheduleRow({ schedule }: { schedule: Schedule }) {
       )}, ${room}. Ketuk untuk mengedit.`}
       style={({ pressed }) => [
         styles.row,
-        {
-          backgroundColor: pressed ? colors.surfaceSubtle : colors.surface,
-          borderColor: colors.border,
-        },
+        { backgroundColor: pressed ? colors.surfaceSubtle : 'transparent' },
       ]}
     >
       <View style={styles.rowText}>
@@ -157,6 +149,11 @@ function ScheduleRow({ schedule }: { schedule: Schedule }) {
   );
 }
 
+function RowDivider() {
+  const { colors } = useTheme();
+  return <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />;
+}
+
 function ReadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { colors } = useTheme();
 
@@ -170,7 +167,13 @@ function ReadError({ message, onRetry }: { message: string; onRetry: () => void 
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel="Coba lagi memuat jadwal"
-        style={[styles.retry, { borderColor: colors.border }]}
+        style={({ pressed }) => [
+          styles.retry,
+          {
+            borderColor: colors.border,
+            backgroundColor: pressed ? colors.surfaceSubtle : 'transparent',
+          },
+        ]}
       >
         <Text style={[styles.retryText, { color: colors.accent }]}>Coba lagi</Text>
       </Pressable>
@@ -183,20 +186,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dayHeader: {
-    ...typography.caption,
+    ...typography.label,
     fontFamily,
     textTransform: 'uppercase',
-    letterSpacing: typography.label.letterSpacing,
     marginTop: spacing.lg,
     marginBottom: spacing.xs,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: geometry.borderWidth,
-    borderRadius: radius.card,
-    padding: spacing.md,
-    marginBottom: spacing.xs,
+    minHeight: geometry.touchTarget,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    marginHorizontal: -spacing.xs,
+    borderRadius: radius.small,
+  },
+  rowDivider: {
+    height: geometry.dividerWidth,
+    width: '100%',
   },
   rowText: {
     flex: 1,
@@ -210,9 +217,6 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontFamily,
     marginTop: spacing.xxs,
-  },
-  footer: {
-    marginTop: spacing.lg,
   },
   empty: {
     paddingVertical: spacing.xl,
