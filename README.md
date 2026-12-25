@@ -21,7 +21,7 @@ Satu pengguna, satu perangkat, tanpa akun.
 
 > Semua fitur di atas **belum pernah dijalankan pada APK/perangkat** dari repository ini. Yang sudah
 > terbukti adalah pemeriksaan statis dan pengujian logika/data di Node — lihat
-> [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) §1.1.
+> [IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) §1.1.
 
 ## Arsitektur: offline-first, satu sumber kebenaran
 
@@ -51,10 +51,10 @@ lib/notificationSync.ts → lib/notificationScheduler.ts → expo-notifications 
 
 | Dokumen | Isi |
 |---|---|
-| [PRD.md](./PRD.md) | Kebutuhan produk, kriteria penerimaan, batasan produk, roadmap |
-| [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) | Status nyata per fitur, pengujian yang sudah/belum dilakukan, masalah diketahui |
-| [DESIGN_BRIEF.md](./DESIGN_BRIEF.md) | Sumber kebenaran visual + blok design token |
-| [ANDROID_TESTING.md](./ANDROID_TESTING.md) | Cara build APK lewat EAS dan checklist uji di HP Android |
+| [PRD.md](./docs/PRD.md) | Kebutuhan produk, kriteria penerimaan, batasan produk, roadmap |
+| [IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Status nyata per fitur, pengujian yang sudah/belum dilakukan, masalah diketahui |
+| [DESIGN_BRIEF.md](./docs/DESIGN_BRIEF.md) | Sumber kebenaran visual + blok design token |
+| [ANDROID_TESTING.md](./docs/ANDROID_TESTING.md) | Cara build APK lewat EAS dan checklist uji di HP Android |
 | [AGENTS.md](./AGENTS.md) | Aturan kerja untuk agen/robot coding |
 
 ## Status singkat
@@ -68,14 +68,14 @@ lib/notificationSync.ts → lib/notificationScheduler.ts → expo-notifications 
 Implementasi dan pengujian dipisah: seluruh fitur sudah ada di kode dan teruji di lapisan data/logika,
 tetapi **belum diverifikasi pada APK/perangkat**. Pengingat kelas **belum** dapat dinyatakan berjalan di
 Android: trigger mingguan, channel, dialog izin, dan perilaku saat aplikasi ditutup hanya bisa dibuktikan
-di perangkat — checklistnya ada di [ANDROID_TESTING.md](./ANDROID_TESTING.md) §5.
+di perangkat — checklistnya ada di [ANDROID_TESTING.md](./docs/ANDROID_TESTING.md) §5.
 
-Rincian per fitur dan hasil perintah ada di [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md).
+Rincian per fitur dan hasil perintah ada di [IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md).
 
 ## Menjalankan
 
 Prasyarat: **Node.js >= 22.18.0** dan npm. Tidak perlu Android Studio, JDK, SDK, atau `adb` — build
-Android dibuat lewat EAS Build (lihat [ANDROID_TESTING.md](./ANDROID_TESTING.md)).
+Android dibuat lewat EAS Build (lihat [ANDROID_TESTING.md](./docs/ANDROID_TESTING.md)).
 
 ```bash
 npm ci                # pasang dependency dari package-lock.json
@@ -107,9 +107,9 @@ peringatan (`--disable-warning=...`). Versi Node yang lebih lama akan berhenti d
 `tests/support/setup.mjs`. Aplikasi Android/iOS sendiri tidak bergantung pada versi Node ini.
 
 Rincian cakupan, batas mocking, dan perintah per domain ada di
-[IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) §5.1.
+[IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) §5.1.
 
-Build APK Android dilakukan lewat EAS Build — lihat [ANDROID_TESTING.md](./ANDROID_TESTING.md).
+Build APK Android dilakukan lewat EAS Build — lihat [ANDROID_TESTING.md](./docs/ANDROID_TESTING.md).
 Web bukan target produk: SQLite di browser butuh header COOP/COEP yang tidak dikirim dev server Metro.
 
 ## Struktur
@@ -144,5 +144,5 @@ app.json            konfigurasi Expo (nama, slug, package Android, plugin)
 eas.json            profil build EAS: development / preview / production
 ```
 
-Dokumen: `PRD.md` (kebutuhan), `DESIGN_BRIEF.md` (visual), `IMPLEMENTATION_STATUS.md` (status nyata),
-`ANDROID_TESTING.md` (build & checklist perangkat), `AGENTS.md` (aturan kerja agen).
+Dokumen: `docs/PRD.md` (kebutuhan), `docs/DESIGN_BRIEF.md` (visual), `docs/IMPLEMENTATION_STATUS.md` (status nyata),
+`docs/ANDROID_TESTING.md` (build & checklist perangkat), `AGENTS.md` (aturan kerja agen).
