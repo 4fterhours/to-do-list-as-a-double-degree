@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fontFamily, spacing, typography } from '../lib/tokens';
+import { todayFontFamily, todaySpacing, todayTypography } from '../lib/tokens';
 import { useTheme } from '../theme/useTheme';
 
 /**
@@ -39,12 +39,13 @@ class ErrorBoundary extends Component<Props, State> {
       return children;
     }
 
+    const today = colors.today;
     return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Text style={[styles.title, { color: colors.text.primary }]} accessibilityRole="header">
+      <View style={[styles.container, { backgroundColor: today.background }]}>
+        <Text style={[styles.title, { color: today.textPrimary }]} accessibilityRole="header">
           Jadwal belum dapat dimuat
         </Text>
-        <Text style={[styles.detail, { color: colors.text.secondary }]}>{error.message}</Text>
+        <Text style={[styles.detail, { color: today.textMuted }]}>{error.message}</Text>
       </View>
     );
   }
@@ -60,15 +61,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: todaySpacing.screenX,
   },
   title: {
-    ...typography.section,
-    fontFamily,
+    ...todayTypography.sectionTitle,
+    fontFamily: todayFontFamily.bold,
   },
   detail: {
-    ...typography.caption,
-    fontFamily,
-    marginTop: spacing.xs,
+    ...todayTypography.body,
+    fontFamily: todayFontFamily.regular,
+    marginTop: todaySpacing.cardGap,
   },
 });

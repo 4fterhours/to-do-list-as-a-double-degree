@@ -233,7 +233,7 @@ function TaskForm({
                 <TextField
                   value={title}
                   onChangeText={setTitle}
-                  placeholder="Misalnya Analisis Putusan Pengadilan"
+                  placeholder="Tulis judul tugas"
                   maxLength={140}
                   autoCapitalize="sentences"
                   invalid={Boolean(errors.title)}

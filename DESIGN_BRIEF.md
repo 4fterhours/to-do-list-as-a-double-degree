@@ -287,7 +287,7 @@ Aturan yang dijaga:
 1. **Waktu mockup vs waktu runtime.** Brief membekukan Senin 26 Oktober 2026 09.20 untuk konsistensi mockup, tetapi implementasi wajib memakai zona waktu lokal pengguna dan menghitung ulang saat app aktif atau pergantian hari. Keduanya disengaja: data contoh tetap ilustratif, perilaku runtime mengikuti jam perangkat.
 2. **Status bar.** `geometry.statusBarHeight` (44) hanya nilai mockup; aplikasi memakai safe-area perangkat (§03/§09).
 3. **`fontFamily` bertipe `string`.** `Platform.select` bertipe `string | undefined`. Nilai `default` (stack web) dipakai sebagai fallback, sehingga tipenya ditegaskan `string` dan tidak ada `fontFamily: undefined` yang tidak sengaja.
-4. **Hex di `app.json`.** `expo-splash-screen.backgroundColor` (`#FAFAF7`) dan `android.adaptiveIcon.backgroundColor` adalah konfigurasi JSON statis yang tidak dapat mengimpor `lib/tokens.ts`. Nilai splash disamakan dengan `color.background`; bila token berubah, ubah juga di sini.
+4. **Hex di `app.json`.** `expo-splash-screen.backgroundColor` (`#F1F0EF` light, `#171615` dark) dan `android.adaptiveIcon.backgroundColor` adalah konfigurasi JSON statis yang tidak dapat mengimpor `lib/tokens.ts`. Nilai splash disamakan dengan `colors.today.background`; bila token berubah, ubah juga di sini.
 5. **Sumber data.** Layar membaca & menulis SQLite lewat `db/schedules.ts`, `db/tasks.ts`, dan `db/courses.ts` (tanpa SQL di komponen). Sejak Tahap 5 operasi tulis (tambah/ubah/hapus/tandai selesai) memang bagian dari aplikasi; migrasi & seed tetap satu-satunya jalur yang mengisi data contoh. Catatan platform: SQLite di web memakai `SharedArrayBuffer`/`Atomics`, sehingga butuh konteks cross-origin isolated (COOP/COEP). Server dev Metro tidak mengirim header itu, jadi di browser inisialisasi database kemungkinan gagal dan layar menampilkan pesan error; Android/iOS tidak terpengaruh.
 6. **Kontras.** Pasangan warna diukur terhadap WCAG AA memakai rumus luminans relatif (dihitung sekali dari nilai di `lib/tokens.ts`; belum ada skrip otomatis di repo). Semua pasangan teks **lulus 4.5:1**, light maupun dark.
 
@@ -305,5 +305,9 @@ Aturan yang dijaga:
    | `overdue.text` di `overdue.background` | 5.27 | 7.11 |
    | `pending.text` di `pending.background` | 4.58 | 7.05 |
    | `accent` di `background` (grafis, ambang 3:1) | 6.59 | 9.22 |
+   | `today.textMuted` di `today.background` | 4.56 | 7.38 |
+   | `today.textMuted` di `today.card` | 5.19 | 6.41 |
 
    Catatan: `class.border` di `class.background` hanya 1.22 (light) / 1.48 (dark). Border ini dekoratif — makna kartu dibawa oleh teks, bukan garis — sehingga tidak terkena kriteria non-text contrast 1.4.11. Jangan mengandalkan border sebagai satu-satunya penanda status.
+
+7. **Penyesuaian kontras `colors.today`.** `today.textMuted` light digelapkan dari `#77757A` (4.00:1 di `today.background`) menjadi `#6E6C71` (4.56:1) agar teks normal memenuhi 4.5:1. Checkbox tugas yang belum selesai memakai isi `today.background` dengan border `today.textMuted` (5.19:1 di kartu putih) karena isi polos hanya 1.13:1. Label deadline mengikuti aturan urgensi brief, bukan chip hijau `design/app.html`: ≤24 jam memakai pasangan amber `colors.deadline`, lewat deadline memakai pasangan merah `colors.overdue`, dan >24 jam berupa teks biasa. Splash light/dark dan latar navigasi memakai `colors.today.background`.

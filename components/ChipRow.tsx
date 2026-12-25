@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import {
   radius,
@@ -39,10 +39,13 @@ export function ChipRow({
 }: Props) {
   const { colors } = useTheme();
   const today = colors.today;
+  const { fontScale } = useWindowDimensions();
+  // Di atas skala ini tujuh chip hari tidak lagi muat satu baris di layar 320 dp.
+  const compactSingleRow = compact && fontScale <= 1.3;
 
   return (
     <View
-      style={[styles.content, compact ? styles.contentCompact : null]}
+      style={[styles.content, compactSingleRow ? styles.contentCompact : null]}
       accessibilityLabel={accessibilityLabel}
     >
       {options.map((option) => {
@@ -55,17 +58,17 @@ export function ChipRow({
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={option.label}
-            hitSlop={compact ? undefined : todaySpacing.chipGap}
+            hitSlop={compactSingleRow ? undefined : todaySpacing.chipGap}
             style={[
               styles.chip,
-              compact ? styles.chipCompact : null,
+              compactSingleRow ? styles.chipCompact : compact ? styles.chipWrapped : null,
               { backgroundColor: isSelected ? today.buttonBackground : today.card },
             ]}
           >
             <Text
-              numberOfLines={compact ? 1 : undefined}
+              numberOfLines={compactSingleRow ? 1 : undefined}
               style={[
-                compact ? styles.labelCompact : styles.label,
+                compactSingleRow ? styles.labelCompact : styles.label,
                 {
                   color: isSelected ? today.buttonIcon : today.textPrimary,
                   fontFamily: isSelected ? todayFontFamily.semiBold : todayFontFamily.medium,
@@ -106,6 +109,10 @@ const styles = StyleSheet.create({
     minHeight: todaySpacing.dayChipHeight,
     paddingHorizontal: todaySpacing.dayChipPaddingX,
     alignItems: 'center',
+  },
+  chipWrapped: {
+    flexGrow: 1,
+    minHeight: todaySpacing.dayChipHeight,
   },
   label: {
     ...todayTypography.chip,

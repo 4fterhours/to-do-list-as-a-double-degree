@@ -19,7 +19,7 @@ export function TaskRow({ task, now }: Props) {
   const today = colors.today;
   const deadline = getDeadlineState(task.deadlineAt, now);
   const course = task.courseName ?? 'Tugas mandiri';
-  const isChip = deadline.tone !== 'info';
+  const deadlineColors = deadline.tone === 'overdue' ? colors.overdue : colors.deadline;
 
   return (
     <View
@@ -32,12 +32,12 @@ export function TaskRow({ task, now }: Props) {
         <Text style={[styles.course, { color: today.textMuted }]}>{course}</Text>
       </View>
 
-      {isChip ? (
-        <View style={[styles.chip, { backgroundColor: today.accent }]}>
-          <Text style={[styles.chipText, { color: today.accentText }]}>{deadline.label}</Text>
-        </View>
-      ) : (
+      {deadline.tone === 'info' ? (
         <Text style={[styles.deadlineText, { color: today.textMuted }]}>{deadline.label}</Text>
+      ) : (
+        <View style={[styles.chip, { backgroundColor: deadlineColors.background }]}>
+          <Text style={[styles.chipText, { color: deadlineColors.text }]}>{deadline.label}</Text>
+        </View>
       )}
     </View>
   );

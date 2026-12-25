@@ -5,9 +5,9 @@ Semua status di bawah berasal dari pemeriksaan file dan perintah yang dijalankan
 
 | | |
 |---|---|
-| Terakhir diperbarui | **2026-12-26** (UI Polish & Visual Bug Fixing) |
-| Tahap saat ini | **Perbaikan jadwal baru tidak tampil selesai di kode dan lolos pemeriksaan statis**; verifikasi visual/perangkat belum dilakukan. |
-| Kode terakhir diverifikasi | `npm test` **197/197** (43 suite) · `npx tsc --noEmit` 0 · `npx expo lint` 0 error 0 warning · `npx expo export --platform android` 0 (`entry-1755328e49e7e8565bce019f0594520a.hbc`) |
+| Terakhir diperbarui | **2026-12-26** (Tinjauan visual pengguna: deadline, kontras, splash, form) |
+| Tahap saat ini | **Perbaikan tinjauan visual selesai di kode dan lolos pemeriksaan statis**; verifikasi visual/perangkat belum dilakukan. Perubahan belum di-commit. |
+| Kode terakhir diverifikasi | `npm test` **197/197** (43 suite) · `npx tsc --noEmit` 0 · `npx expo lint` 0 error 0 warning · `npx expo export --platform android` 0 (`entry-56d5d18b22dccd437d199090157cc2f7.hbc`) |
 | Pengujian di perangkat | CRUD: dilaporkan lulus oleh pengguna di emulator Android 10 (**tidak diverifikasi dari workspace ini**). Notifikasi: **BELUM DIUJI** — perlu dev build baru yang memuat `expo-notifications`. Redesign UI + UI polish: **BELUM DIVERIFIKASI VISUAL** di perangkat. |
 
 Legenda status:
@@ -43,6 +43,7 @@ Legenda status:
 - **UI Polish & Visual Bug Fixing (2026-12-26)** memperbaiki jarak kartu pengingat di Jadwal, target sentuh checkbox dan field inline, aksesibilitas `SelectRow`, keyboard/footer bottom sheet, serta input tanggal/jam web. Rincian dan hasil pemeriksaan ada di §7.10.
 - **Pemilih tanggal & jam (2026-12-26)** mengganti pemilih native dengan bottom sheet kustom bertema Hari Ini (kalender Indonesia + dua kolom jam) dan mengekstrak `BottomSheet` bersama untuk `SelectSheet`/`DateTimeField`. Rincian dan hasil pemeriksaan ada di §7.12.
 - **Anti-kedip daftar tugas (2026-12-26)** membuat reload data diam-diam (data lama tetap tampil), animasi masuk sekali saja, centang optimistis dengan rollback saat gagal, dan transisi layout saat kartu pindah bagian. Rincian di §7.13.
+- **Tinjauan visual pengguna (2026-12-26)** memperbaiki tombol Hapus di form tambah jadwal, warna deadline yang konsisten (amber dekat, merah terlambat, teks biasa >24 jam), kontras checkbox dan teks abu, jarak pengingat aktif, tema splash/navigasi, placeholder form, serta chip hari pada font besar. Rincian di §7.15; perubahan belum di-commit.
 - Seluruh perubahan Fase 1–3, redesign UI, dan form baris sudah di-commit (`394fd77` … `a6786f5`). Perubahan **UI Polish, animasi, pemilih tanggal/jam, dan anti-kedip daftar tugas 2026-12-26** sudah di-commit dan di-push ke `main` (2026-12-26).
 
 ### 1.1 Status implementasi ≠ status pengujian
@@ -679,6 +680,35 @@ yang disimpan (`components/ScheduleFormScreen.tsx:319`).
 **exit 0** (`entry-1755328e49e7e8565bce019f0594520a.hbc`, 3,3 MB).
 **Belum diverifikasi:** alur simpan-kembali-tampil di perangkat/emulator nyata untuk tambah, edit
 (pindah hari), hapus, mata kuliah baru, dan hari kosong; tidak ada APK yang dibangun pada tahap ini.
+
+### 7.15 Tinjauan visual pengguna: deadline, kontras, splash, form (2026-12-26)
+
+**Ruang lingkup:** memperbaiki temuan tampilan tanpa mengubah skema database, query, aturan bisnis,
+routing, notifikasi, atau dependency.
+
+- `components/ScheduleFormScreen.tsx`: tombol **Hapus** hanya tampil saat mengubah jadwal; form tambah
+  tidak lagi menampilkan aksi hapus.
+- `components/TaskRow.tsx`, `components/TasksScreen.tsx`: label deadline disamakan di Hari Ini dan Tugas.
+  ≤24 jam memakai chip amber `colors.deadline`, lewat deadline memakai chip merah `colors.overdue`,
+  >24 jam berupa teks biasa `today.textMuted`.
+- `components/TasksScreen.tsx`, `lib/tokens.ts`: checkbox belum selesai memakai border `today.textMuted`;
+  `today.textMuted` light diubah dari `#77757A` menjadi `#6E6C71` (4.56:1 di `today.background`, 5.19:1 di
+  kartu) agar teks abu memenuhi 4.5:1.
+- `components/ReminderStatusCard.tsx`: jarak ganda judul–keterangan saat pengingat aktif dihapus.
+- `components/DatabaseErrorBoundary.tsx`, `src/app/_layout.tsx`, `app.json`: layar error, latar navigasi,
+  dan splash light/dark memakai token `colors.today` (`#F1F0EF` / `#171615` untuk splash).
+- `components/TaskFormScreen.tsx`: placeholder judul dipendekkan menjadi "Tulis judul tugas".
+- `components/ChipRow.tsx`: pada `fontScale` > 1.3 chip hari membungkus menjadi baris (tidak dipotong
+  satu baris) dan tetap memiliki target sentuh memadai.
+- `DESIGN_BRIEF.md`: mencatat penyesuaian kontras, checkbox berbingkai, aturan warna deadline, dan hex
+  splash light/dark.
+
+**Pemeriksaan (2026-12-26, Windows):** `npm test` **197/197 lulus** (43 suite, exit 0);
+`npx tsc --noEmit` **exit 0**; `npx expo lint` **exit 0**; `npx expo export --platform android`
+**exit 0** (`entry-56d5d18b22dccd437d199090157cc2f7.hbc`, 3,3 MB).
+**Belum diverifikasi:** tampilan aktual di perangkat/emulator untuk splash mode terang/gelap, warna
+deadline, contrast di layar nyata, jarak kartu pengingat, chip hari pada font besar, dan seluruh alur
+form; tidak ada APK yang dibangun pada tahap ini. Perubahan juga belum di-commit.
 
 ---
 

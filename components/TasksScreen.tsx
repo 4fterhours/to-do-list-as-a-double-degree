@@ -166,6 +166,7 @@ function TaskManageRow({
   const course = task.courseName ?? 'Tugas mandiri';
   const date = formatDeadlineDate(task.deadlineAt, now);
   const statusLabel = completed ? 'Selesai' : deadline.label;
+  const deadlineColors = deadline.tone === 'overdue' ? colors.overdue : colors.deadline;
 
   const popCheckbox = () => {
     if (task.isCompleted || reduced !== false) return;
@@ -221,7 +222,10 @@ function TaskManageRow({
             hitSlop={todaySpacing.cardGap}
             style={[
               styles.checkbox,
-              { backgroundColor: completed ? today.textMuted : today.background },
+              {
+                backgroundColor: completed ? today.textMuted : today.background,
+                borderColor: today.textMuted,
+              },
             ]}
           >
             {completed ? (
@@ -254,9 +258,13 @@ function TaskManageRow({
 
           {completed ? (
             <Text style={[styles.deadlineText, { color: today.textMuted }]}>Selesai</Text>
+          ) : deadline.tone === 'info' ? (
+            <Text style={[styles.deadlineText, { color: today.textMuted }]}>
+              {deadline.label}
+            </Text>
           ) : (
-            <View style={[styles.chip, { backgroundColor: today.accent }]}>
-              <Text style={[styles.chipText, { color: today.accentText }]}>
+            <View style={[styles.chip, { backgroundColor: deadlineColors.background }]}>
+              <Text style={[styles.chipText, { color: deadlineColors.text }]}>
                 {deadline.label}
               </Text>
             </View>
@@ -344,6 +352,7 @@ const styles = StyleSheet.create({
   checkbox: {
     width: todaySpacing.checkboxSize,
     height: todaySpacing.checkboxSize,
+    borderWidth: geometry.borderWidth,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

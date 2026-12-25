@@ -61,7 +61,7 @@ export const colors = {
       background: '#F1F0EF',
       card: '#FFFFFF',
       textPrimary: '#111111',
-      textMuted: '#77757A',
+      textMuted: '#6E6C71',
       darkCard: '#252525',
       darkCardText: '#FFFFFF',
       darkCardMuted: '#C4C4C3',

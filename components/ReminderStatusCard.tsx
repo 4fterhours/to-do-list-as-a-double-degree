@@ -161,7 +161,6 @@ const styles = StyleSheet.create({
   },
   compactText: {
     flex: 1,
-    gap: todaySpacing.infoGap,
   },
   heading: {
     flexDirection: 'row',

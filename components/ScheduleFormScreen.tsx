@@ -524,11 +524,13 @@ function ScheduleForm({
                 onPress={handleSubmit}
                 disabled={saving}
               />
-              <DangerButton
-                label="Hapus"
-                icon="trash-outline"
-                onPress={() => setConfirmVisible(true)}
-              />
+              {scheduleId === null ? null : (
+                <DangerButton
+                  label="Hapus"
+                  icon="trash-outline"
+                  onPress={() => setConfirmVisible(true)}
+                />
+              )}
             </ButtonRow>
 
             {scheduleId === null ? null : (
